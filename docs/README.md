@@ -9,6 +9,7 @@
 | 何を作るか、何を大事にするか、全体構成 | [概要](overview.md) |
 | 迷ったときに戻る考え方 | [原則](principles.md) |
 | 何をどこに置き、どこから何を呼んでよいか | [置き場所と、呼んでよい向き](architecture/structure.md) |
+| 別の場所で動かす、キャラクターを差し替える | [動かす場所](architecture/hosts.md) |
 | 何をどこで確かめるか | [テストと検査](concepts/testing.md) |
 | コードのコメント | [コードのコメント](concepts/code-comments.md) |
 | 決めた理由と、採らなかった案 | [ADR](adr/README.md) |

@@ -36,6 +36,7 @@
 | するとき | 読むもの |
 |---|---|
 | コードを足す、移す | [置き場所と、呼んでよい向き](docs/architecture/structure.md) |
+| 動かす場所を足す、キャラクターを差し替える | [動かす場所](docs/architecture/hosts.md) |
 | テストを足す、通らない検査を調べる | [テストと検査](docs/concepts/testing.md) |
 | コードにコメントを書く | [コードのコメント](docs/concepts/code-comments.md) |
 | 決まりを変える、決まりに無いことを決める | [原則](docs/principles.md) と [ADR](docs/adr/README.md) |
