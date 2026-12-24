@@ -45,9 +45,14 @@
   }
 }
 
+/* 部屋の絵の外側に敷く、点の模様 */
+@utility bg-dots {
+  background: radial-gradient(rgb(245 242 236 / 0.14) 1px, transparent 1.4px) 0
+    0 / 10px 10px var(--color-night);
+}
+
 @layer base {
   :root {
-    color-scheme: dark;
     /* 動かす場所が、画面の上と下に重ねるものの高さ */
     --room-inset-top: 0px;
     --room-inset-bottom: 0px;
@@ -55,17 +60,15 @@
     --room-image-rendering: auto;
   }
 
-  body {
-    overflow: hidden;
-    overscroll-behavior: none;
-    background: radial-gradient(rgb(245 242 236 / 0.14) 1px, transparent 1.4px)
-      0 0 / 10px 10px var(--color-night);
-    color: var(--color-ink);
-    font-family: var(--font-body);
-  }
-
   :focus-visible {
     outline: 2px solid var(--color-ink);
     outline-offset: 2px;
   }
+}
+
+/* @layer に入れると、動かす場所のページが body に付けたものに負ける */
+body {
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--color-night);
 }
