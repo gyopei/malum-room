@@ -10,6 +10,18 @@ default:
 install:
     bun install --frozen-lockfile
 
+# 画面のテストで使う Chromium を入れる
+install-browser:
+    playwright install --only-shell chromium
+
+# お部屋を立ち上げる（データは data/ に残る）
+start:
+    NODE_ENV=production bun standalone/server/main.ts
+
+# お部屋を立ち上げ、コードを直すたびに画面へ反映する
+dev:
+    bun --hot standalone/server/main.ts
+
 # 整形する（ファイルを書き換える）
 fmt:
     prettier --write . --log-level warn
@@ -20,6 +32,8 @@ lint:
     prettier --check . --log-level warn
     eslint --max-warnings 0 .
     tsc
+    tsc -p web
+    tsc -p standalone/web
     remark . .claude .github --quiet --frail --no-stdout
     betterleaks fs . --config .betterleaks.toml --no-allow-signatures --validate=false --analyze=false --redact --no-banner
     actionlint
@@ -28,6 +42,10 @@ lint:
 # テスト（引数で絞り込める: just test direction）
 test *names:
     bun test {{ names }}
+
+# 画面のテスト（引数で絞り込める: just e2e -g 天気）
+e2e *args:
+    playwright test {{ args }}
 
 # 道具の版が mise.toml と同じかを確かめる
 versions:
@@ -46,4 +64,4 @@ versions:
     done < <(mise config get -f mise.toml tools)
 
 # 完了の条件。これが通れば終わり
-check: versions lint test
+check: versions lint test e2e

@@ -31,17 +31,17 @@ flowchart LR
 | `server/src/actions` | アクションの入口。要求と返事を契約で確かめ、操作の手順を呼ぶ | `contract` `server/src/modules/<機能>/transaction-scripts` `server/src/modules/<機能>/domain` `server/src/modules/<機能>/repositories` `server/src/db` | なし |
 | `server/src/modules/<機能>/transaction-scripts` | 操作の手順。1つの操作を1つの関数で書く | `contract` `server/src/modules/<機能>/domain` `server/src/modules/<機能>/repositories` | なし |
 | `server/src/modules/<機能>/domain` | 決まり。渡された値だけで答えが決まる関数と、外から取ってくるものの型 | `contract` | なし |
-| `server/src/modules/<機能>/repositories` | DBの読み書きと、その表の定義 | `contract` `server/src/modules/<機能>/domain` `server/src/db` | `drizzle-orm` |
+| `server/src/modules/<機能>/repositories` | DBの読み書きと、その表の定義 | `contract` `server/src/db` | `drizzle-orm` |
 | `server/src/db` | DBの接続の型 | なし | `drizzle-orm` |
-| `web/src/app` | 組み立て。受け取ったものを配り、どの画面を出すかを決める | `web/src/pages/<画面>` `web/src/host` | `react` `@tanstack/react-query` |
+| `web/src/app` | 組み立て。受け取ったものを配り、どの画面を出すかを決める | `web/src/pages/<画面>` `web/src/host` | `react` |
 | `web/src/pages/<画面>` | 「お部屋」のような場所1つ分の画面 | `web/src/features/<機能>` `web/src/components` `web/src/host` | `react` |
 | `web/src/features/<機能>` | サーバーから取ったデータと、それを使う部品 | `contract` `web/src/components` `web/src/host` | `react` `@tanstack/react-query` |
 | `web/src/components` | どの機能でも使う、表示の部品と書式（日付の書き方など） | なし | `react` |
 | `web/src/host` | 動かす場所から受け取るものの型と、受け取り口 | `contract` | `react` |
-| `standalone/server` | 単体で動かすときの、サーバーの入口と見本 | `server/src/actions` `server/src/db` `standalone/web` | `@libsql/client` `drizzle-orm` `bun` `node:*` |
-| `standalone/web` | 単体で動かすときの、画面の入口と見本 | `web/src/app` `web/src/host` | `react` `react-dom` `@tanstack/react-query` |
+| `standalone/server` | 単体で動かすときの、サーバーの入口と見本 | `contract` `server/src/actions` `standalone/web` | `@libsql/client` `drizzle-orm` `bun` `node:*` |
+| `standalone/web` | 単体で動かすときの、画面の入口と見本 | `contract` `web/src/app` `web/src/host` | `react` `react-dom` `@tanstack/react-query` |
 
-- `<機能>` と `<画面>` には名前が入る。同じ欄を持つ場所どうしは、名前も同じときだけ呼べる。`weather` の手順から、ほかの機能のDBは読み書きできない。
+- `<機能>` と `<画面>` には名前が入る。同じ欄を持つ場所どうしは、名前も同じときだけ呼べる。たとえば `weather` の手順から、ほかの機能のDBは読み書きできない。
 - 同じ場所の中では、自由に呼んでよい。
 - `server/src/`、`web/src/`、`contract/`、`standalone/` の下で、表に無い場所にファイルを作ると落ちる。テストは `server/test/` と `web/test/` に置く。
 - パッケージを足すときは、使う場所の行に書く。どこが何に頼っているかを、この表だけで見られるようにするため。
@@ -68,8 +68,8 @@ flowchart LR
 | 資材 | 置き場所 |
 |---|---|
 | 色、書体の指定、動き | `web/src/app/theme.css` |
-| アイコン | `web/src/components` |
-| キャラクターと部屋の絵、名前、セリフ、地名 | このコードには置かない。動かす場所が渡す。見本は `standalone/web` |
+| アイコン | 使う機能のフォルダ。2つ以上の機能で使うものは `web/src/components` |
+| キャラクターと部屋の絵、名前、セリフ、地名 | このコードには置かない。[動かす場所](hosts.md) が渡す。見本は `standalone/web` |
 | DBの変更（SQL） | `server/migrations/` |
 
 ## 機能を足すとき

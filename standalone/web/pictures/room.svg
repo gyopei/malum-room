@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 1000">
+  <defs>
+    <linearGradient id="wall" x2="0" y2="1">
+      <stop stop-color="#262b49" />
+      <stop offset="1" stop-color="#4a4a72" />
+    </linearGradient>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#0f1a3d" />
+      <stop offset="1" stop-color="#3b4f8c" />
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#ffd58a" stop-opacity="0.55" />
+      <stop offset="1" stop-color="#ffd58a" stop-opacity="0" />
+    </radialGradient>
+    <clipPath id="pane">
+      <rect x="330" y="200" width="200" height="250" rx="100" />
+    </clipPath>
+  </defs>
+
+  <rect width="600" height="780" fill="url(#wall)" />
+
+  <!-- 窓 -->
+  <g transform="translate(-30 0)">
+  <rect x="318" y="188" width="224" height="274" rx="112" fill="#8a6b52" />
+  <g clip-path="url(#pane)">
+    <rect x="330" y="200" width="200" height="250" fill="url(#sky)" />
+    <circle cx="470" cy="278" r="30" fill="#fff3c9" />
+    <circle cx="458" cy="270" r="27" fill="#1c2a58" />
+    <g fill="#fff">
+      <circle cx="378" cy="262" r="2.5" />
+      <circle cx="412" cy="236" r="2" />
+      <circle cx="396" cy="312" r="2" />
+      <circle cx="446" cy="336" r="2.5" />
+      <circle cx="502" cy="342" r="2" />
+      <circle cx="360" cy="344" r="1.8" />
+    </g>
+    <path d="M320 420q50-46 100-14t120-20v80H320Z" fill="#22335f" />
+  </g>
+  <path d="M430 200v250M330 330h200" stroke="#8a6b52" stroke-width="8" />
+  <rect x="300" y="452" width="260" height="18" rx="6" fill="#a58263" />
+  </g>
+
+  <!-- 棚 -->
+  <g transform="translate(84 400)">
+    <rect y="66" width="200" height="12" rx="4" fill="#8a6b52" />
+    <rect y="178" width="200" height="12" rx="4" fill="#8a6b52" />
+    <rect x="12" y="12" width="20" height="54" rx="3" fill="#c96f5f" />
+    <rect x="35" y="4" width="16" height="62" rx="3" fill="#6fa08d" />
+    <rect x="54" y="18" width="24" height="48" rx="3" fill="#d9b36a" />
+    <path d="m84 66 14-52 16 4-14 48Z" fill="#7f8fc9" />
+    <circle cx="156" cy="50" r="16" fill="#e8e2d4" />
+    <path d="M156 34q-4-20 8-28 6 14-2 28M154 36q-16-12-26-6 6 12 22 12" fill="#6fa08d" />
+    <rect x="14" y="132" width="52" height="46" rx="6" fill="#b98b6a" />
+    <path d="M14 148h52" stroke="#8f6a50" stroke-width="4" />
+    <rect x="104" y="124" width="18" height="54" rx="3" fill="#8a7fc0" />
+    <rect x="125" y="116" width="22" height="62" rx="3" fill="#d58b9a" />
+    <rect x="150" y="128" width="16" height="50" rx="3" fill="#e8e2d4" />
+  </g>
+
+  <!-- 灯り -->
+  <circle cx="478" cy="640" r="190" fill="url(#glow)" />
+  <path d="M478 600v190" stroke="#8a6b52" stroke-width="8" />
+  <path d="M444 606q4-52 34-52t34 52Z" fill="#ffe2a6" />
+
+  <!-- 床と敷物 -->
+  <rect y="780" width="600" height="220" fill="#7b5a48" />
+  <path d="M0 780h600M0 838h600M0 912h600" stroke="#664939" stroke-width="4" />
+  <path d="M120 780v58M330 780v58M520 780v58M210 838v74M440 838v74M90 912v88M340 912v88" stroke="#664939" stroke-width="4" />
+  <rect x="444" y="782" width="68" height="14" rx="7" fill="#8a6b52" />
+  <ellipse cx="300" cy="936" rx="270" ry="58" fill="#a8586a" />
+  <ellipse cx="300" cy="936" rx="236" ry="46" fill="none" stroke="#e9c7b5" stroke-width="5" stroke-dasharray="16 12" />
+</svg>

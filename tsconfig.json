@@ -1,5 +1,12 @@
 {
   "extends": "./tsconfig.base.json",
   "compilerOptions": { "lib": ["ES2023"], "types": ["bun"] },
-  "include": ["harness"]
+  "include": [
+    "contract",
+    "server",
+    "standalone/server",
+    "harness",
+    "e2e",
+    "playwright.config.ts"
+  ]
 }
