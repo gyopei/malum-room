@@ -1,5 +1,6 @@
 import eslintComments from "@eslint-community/eslint-plugin-eslint-comments";
 import js from "@eslint/js";
+import reactHooks from "eslint-plugin-react-hooks";
 import { defineConfig } from "eslint/config";
 import tseslint from "typescript-eslint";
 import { directionRules, sourceRoots } from "./harness/direction.ts";
@@ -46,6 +47,10 @@ export default defineConfig(
     extends: [directionRules(places)],
   },
   {
+    files: ["**/*.tsx", "web/src/**"],
+    extends: [reactHooks.configs.flat.recommended],
+  },
+  {
     files: ["server/src/modules/*/domain/**"],
     rules: {
       ...forbidGlobals(
@@ -69,6 +74,13 @@ export default defineConfig(
       ["fetch", "XMLHttpRequest", "WebSocket", "EventSource"],
       "通信のしかたは動かす場所ごとに違う。web/src/host で受け取った口を使う",
     ),
+  },
+  {
+    files: ["e2e/**"],
+    rules: {
+      // Playwright の fixture は、使うものが無くても {} と書く決まりになっている
+      "no-empty-pattern": ["error", { allowObjectPatternsAsParameters: true }],
+    },
   },
   {
     files: ["**/*.{test,e2e}.{ts,tsx}"],
