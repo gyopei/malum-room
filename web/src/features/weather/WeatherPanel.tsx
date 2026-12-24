@@ -1,0 +1,42 @@
+import { useRoomHost } from "../../host/room-host";
+import { useRefreshWeather, useWeather } from "./use-weather";
+import { WeatherDetails } from "./WeatherDetails";
+
+/** 天気の詳しい表示。取り直しもできる。 */
+export function WeatherPanel() {
+  const { placeName } = useRoomHost().contents;
+  const { weather, isPending } = useWeather();
+  const refresh = useRefreshWeather();
+  const failed = refresh.isError || refresh.data?.weather === null;
+
+  return (
+    <>
+      {weather ? (
+        <WeatherDetails placeName={placeName} weather={weather} />
+      ) : (
+        <p className="text-ink-dim">
+          {isPending ? "天気を見ています" : "天気を取れませんでした"}
+        </p>
+      )}
+      <button
+        type="button"
+        disabled={refresh.isPending}
+        onClick={() => {
+          refresh.mutate();
+        }}
+        className="bg-ink mt-5 min-h-11 rounded-full px-5 font-bold text-black transition-opacity hover:opacity-85 disabled:opacity-40"
+      >
+        {refresh.isPending
+          ? "見ています"
+          : weather
+            ? "取り直す"
+            : "もう一度見る"}
+      </button>
+      {failed && (
+        <p role="alert" className="text-danger mt-3 text-sm">
+          取れませんでした。少し待ってから、もう一度押してください
+        </p>
+      )}
+    </>
+  );
+}

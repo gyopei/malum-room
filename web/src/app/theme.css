@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+/* 色、書体、動き。動かす場所は、同じ名前の変数を :root で上書きして変えられる */
+@theme {
+  --color-night: #0d0d10;
+  --color-surface: #17171c;
+  --color-surface-raised: #1f1f26;
+  --color-line: rgb(245 242 236 / 0.16);
+  --color-ink: #f5f2ec;
+  --color-ink-dim: #b3aca0;
+  /* 部屋の絵の上に置く補助の文字。絵の明るさに負けないように、一段明るい */
+  --color-ink-on-room: #d8d2c6;
+  --color-danger: #f0a49e;
+
+  --font-body: system-ui, sans-serif;
+  --font-display:
+    ui-rounded, "Hiragino Maru Gothic ProN", system-ui, sans-serif;
+
+  --animate-breathe: breathe 4.5s ease-in-out infinite;
+  --animate-poke: poke 0.35s ease-out;
+  --animate-bubble: bubble 0.25s ease-out;
+  --animate-sheet: sheet 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+
+  @keyframes breathe {
+    50% {
+      transform: translateY(-5px);
+    }
+  }
+  @keyframes poke {
+    40% {
+      transform: scale(0.985) translateY(2px);
+    }
+  }
+  @keyframes bubble {
+    from {
+      opacity: 0;
+      transform: translateY(4px) scale(0.96);
+    }
+  }
+  @keyframes sheet {
+    from {
+      opacity: 0.4;
+      transform: translateY(24px);
+    }
+  }
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    /* 動かす場所が、画面の上と下に重ねるものの高さ */
+    --room-inset-top: 0px;
+    --room-inset-bottom: 0px;
+    /* ドット絵を使うなら pixelated にする */
+    --room-image-rendering: auto;
+  }
+
+  body {
+    overflow: hidden;
+    overscroll-behavior: none;
+    background: radial-gradient(rgb(245 242 236 / 0.14) 1px, transparent 1.4px)
+      0 0 / 10px 10px var(--color-night);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+}
