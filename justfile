@@ -10,6 +10,10 @@ default:
 install:
     bun install --frozen-lockfile
 
+# 画面のテストで使う Chromium を入れる
+install-browser:
+    playwright install --only-shell chromium
+
 # お部屋を立ち上げる（データは data/ に残る）
 start:
     NODE_ENV=production bun standalone/server/main.ts
@@ -39,6 +43,10 @@ lint:
 test *names:
     bun test {{ names }}
 
+# 画面のテスト（引数で絞り込める: just e2e -g 天気）
+e2e *args:
+    playwright test {{ args }}
+
 # 道具の版が mise.toml と同じかを確かめる
 versions:
     #!/usr/bin/env bash
@@ -56,4 +64,4 @@ versions:
     done < <(mise config get -f mise.toml tools)
 
 # 完了の条件。これが通れば終わり
-check: versions lint test
+check: versions lint test e2e
