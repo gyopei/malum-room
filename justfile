@@ -10,6 +10,14 @@ default:
 install:
     bun install --frozen-lockfile
 
+# お部屋を立ち上げる（データは data/ に残る）
+start:
+    NODE_ENV=production bun standalone/server/main.ts
+
+# お部屋を立ち上げ、コードを直すたびに画面へ反映する
+dev:
+    bun --hot standalone/server/main.ts
+
 # 整形する（ファイルを書き換える）
 fmt:
     prettier --write . --log-level warn
@@ -20,6 +28,8 @@ lint:
     prettier --check . --log-level warn
     eslint --max-warnings 0 .
     tsc
+    tsc -p web
+    tsc -p standalone/web
     remark . .claude .github --quiet --frail --no-stdout
     betterleaks fs . --config .betterleaks.toml --no-allow-signatures --validate=false --analyze=false --redact --no-banner
     actionlint

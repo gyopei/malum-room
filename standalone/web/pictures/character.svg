@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <radialGradient id="body" cx="0.42" cy="0.32" r="0.8">
+      <stop stop-color="#ffffff" />
+      <stop offset="1" stop-color="#d9d4ea" />
+    </radialGradient>
+  </defs>
+
+  <!-- 足 -->
+  <ellipse cx="156" cy="384" rx="34" ry="14" fill="#c3bcdc" />
+  <ellipse cx="244" cy="384" rx="34" ry="14" fill="#c3bcdc" />
+
+  <!-- 体と、頭の葉 -->
+  <path d="M200 96q-6-30 8-52" fill="none" stroke="#5f8f6f" stroke-width="7" stroke-linecap="round" />
+  <path d="M208 46q34-34 66-14-22 34-66 14Z" fill="#8cc79a" />
+  <path d="M206 48q-26-34-58-20 14 34 58 20Z" fill="#6fae82" />
+  <path d="M200 92c82 0 134 62 134 156 0 88-44 140-134 140S66 336 66 248C66 154 118 92 200 92Z" fill="url(#body)" />
+
+  <!-- 顔 -->
+  <ellipse cx="152" cy="214" rx="13" ry="19" fill="#33304a" />
+  <ellipse cx="248" cy="214" rx="13" ry="19" fill="#33304a" />
+  <circle cx="157" cy="206" r="5" fill="#fff" />
+  <circle cx="253" cy="206" r="5" fill="#fff" />
+  <ellipse cx="118" cy="246" rx="19" ry="11" fill="#f2b8c0" />
+  <ellipse cx="282" cy="246" rx="19" ry="11" fill="#f2b8c0" />
+  <path d="M186 240q14 14 28 0" fill="none" stroke="#33304a" stroke-width="6" stroke-linecap="round" />
+
+  <!-- 首から下げた札 -->
+  <path d="M112 270q88 62 176 0" fill="none" stroke="#c0605f" stroke-width="7" stroke-linecap="round" />
+  <rect x="152" y="296" width="96" height="58" rx="8" fill="#f3dfb4" stroke="#b98b5a" stroke-width="5" />
+  <text x="200" y="336" text-anchor="middle" font-family="system-ui, sans-serif" font-size="32" font-weight="700" fill="#6b4a2e">見本</text>
+</svg>
