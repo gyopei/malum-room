@@ -41,7 +41,7 @@ flowchart LR
 | `standalone/server` | 単体で動かすときの、サーバーの入口と見本 | `contract` `server/src/actions` `standalone/web` | `@libsql/client` `drizzle-orm` `bun` `node:*` |
 | `standalone/web` | 単体で動かすときの、画面の入口と見本 | `contract` `web/src/app` `web/src/host` | `react` `react-dom` `@tanstack/react-query` |
 
-- `<機能>` と `<画面>` には名前が入る。同じ欄を持つ場所どうしは、名前も同じときだけ呼べる。`weather` の手順から、ほかの機能のDBは読み書きできない。
+- `<機能>` と `<画面>` には名前が入る。同じ欄を持つ場所どうしは、名前も同じときだけ呼べる。たとえば `weather` の手順から、ほかの機能のDBは読み書きできない。
 - 同じ場所の中では、自由に呼んでよい。
 - `server/src/`、`web/src/`、`contract/`、`standalone/` の下で、表に無い場所にファイルを作ると落ちる。テストは `server/test/` と `web/test/` に置く。
 - パッケージを足すときは、使う場所の行に書く。どこが何に頼っているかを、この表だけで見られるようにするため。
