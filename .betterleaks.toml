@@ -1,0 +1,10 @@
+# 秘密に見える値を探す決まり。just lint が --config で渡す。
+# 誤って見つけた値は、ここの filter に形で書いて外す。理由も一緒に書く
+
+# .git/ の中身は git の履歴で、ファイルとして読むものではない
+prefilter = '''
+matchesAny(attributes["path"], [`^(?:\./)?\.git/`])
+'''
+
+[extend]
+useDefault = true
