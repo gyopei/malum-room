@@ -25,12 +25,27 @@ describe("本文", () => {
     );
   });
 
-  test("決めていない書き方は、文字のまま出す", () => {
+  test("空行が無くても、見出しと箇条書きは、続く文と分かれる", () => {
     const text =
-      "# 見出し\n- 途中の行\n\n[名前](https://example.com)\n\n<b>太字</b>";
+      "前の文\n## 見出し\n次の文\n続き\n- 1つ目\n- 2つ目\n## 続く\n## 見出し";
     expect(html(<ArticleText text={text} />)).toBe(
       [
-        "<p># 見出し\n- 途中の行</p>",
+        "<p>前の文</p>",
+        "<h3>見出し</h3>",
+        "<p>次の文\n続き</p>",
+        "<ul><li>1つ目</li><li>2つ目</li></ul>",
+        "<h3>続く</h3>",
+        "<h3>見出し</h3>",
+      ].join(""),
+    );
+  });
+
+  test("決めていない書き方は、文字のまま出す", () => {
+    const text =
+      "# 見出し\n-途中の行\n\n[名前](https://example.com)\n\n<b>太字</b>";
+    expect(html(<ArticleText text={text} />)).toBe(
+      [
+        "<p># 見出し\n-途中の行</p>",
         "<p>[名前](https://example.com)</p>",
         "<p>&lt;b&gt;太字&lt;/b&gt;</p>",
       ].join(""),
