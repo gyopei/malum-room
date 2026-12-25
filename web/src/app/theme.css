@@ -54,6 +54,18 @@
   }
 }
 
+/* 小さなお部屋で、大きな字と日付が入る箱と、吹き出しまで入る箱 */
+@custom-variant widget-wide {
+  @container (min-width: 250px) and (min-height: 150px) {
+    @slot;
+  }
+}
+@custom-variant widget-large {
+  @container (min-width: 250px) and (min-height: 250px) {
+    @slot;
+  }
+}
+
 /* 部屋の絵の外側に敷く、点の模様 */
 @utility bg-dots {
   background: radial-gradient(rgb(245 242 236 / 0.14) 1px, transparent 1.4px) 0
@@ -67,6 +79,8 @@
     --room-inset-bottom: 0px;
     /* お部屋の上端のうち、切り欠きなどに隠れるので、絵だけにして文字を置かない幅 */
     --room-safe-top: 0px;
+    /* 小さなお部屋（Widget）の、角の丸み。置く側が角を切り取るなら、0 のままでよい */
+    --room-widget-radius: 0px;
     /* ドット絵を使うなら pixelated にする */
     --room-image-rendering: auto;
   }

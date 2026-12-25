@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
 import { japanTime } from "../../components/japan-time";
+import { useNow } from "../../components/use-now";
 
 export function Clock() {
   const { time, seconds, day } = japanTime(useNow());
@@ -12,17 +12,4 @@ export function Clock() {
       <p className="mt-2 font-medium">{day}</p>
     </>
   );
-}
-
-function useNow(): Date {
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setNow(new Date());
-    }, 1000);
-    return () => {
-      clearInterval(timer);
-    };
-  }, []);
-  return now;
 }
