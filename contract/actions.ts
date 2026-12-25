@@ -44,6 +44,11 @@ export const actions = {
     request: z.object({ id: articleId, read: z.boolean() }),
     response: z.object({ ok: z.boolean() }),
   },
+  /** 記事を棚から外す。後で同じ出典の記事を並べると、読んでいない新しい記事になる。 */
+  deleteArticle: {
+    request: z.object({ id: articleId }),
+    response: z.object({ ok: z.boolean() }),
+  },
 };
 
 /** 頼まれたことが、約束や決まりに合わない。頼んだ側が直せるように、理由を書く。 */
