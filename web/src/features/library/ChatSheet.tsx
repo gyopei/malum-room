@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { MESSAGE_MAX, type InputMethod } from "../../../../contract/chat";
 import { Sheet } from "../../components/Sheet";
 import { useRoomHost } from "../../host/room-host";
 import { ChatLog } from "./ChatLog";
@@ -6,6 +7,8 @@ import { MessageForm } from "./MessageForm";
 import { Retry } from "./Retry";
 import { useChat, useSendMessage } from "./use-chat";
 import { useArticle } from "./use-library";
+import { useVoice } from "./use-voice";
+import { VoiceButton, VoiceNote } from "./VoiceInput";
 
 interface Props {
   /** 話す記事。図書館全体の話なら null */
@@ -19,6 +22,8 @@ export function ChatSheet({ articleId, onClose }: Props) {
   const { data, isFetching, refetch } = useChat(articleId);
   const { mutate, variables, isPending, isError } = useSendMessage(articleId);
   const [draft, setDraft] = useState("");
+  const [inputMethod, setInputMethod] = useState<InputMethod>("text");
+  const voice = useVoice();
   const { face, thinking, noting } = character.talking;
 
   // 途中で急に出る絵。先に読んでおかないと、1度目は空の枠が見える
@@ -26,14 +31,34 @@ export function ChatSheet({ articleId, onClose }: Props) {
     for (const picture of [thinking, noting]) new Image().src = picture;
   }, [thinking, noting]);
 
+  /** 手で書く。聞いている途中でも、手で書いたほうを残す。 */
+  const write = (text: string) => {
+    voice.drop();
+    setDraft(text);
+    if (text === "") setInputMethod("text");
+  };
+
   const send = () => {
-    const message = draft.trim();
-    setDraft("");
-    mutate(message, {
+    const spoken = { message: draft.trim(), inputMethod };
+    write("");
+    mutate(spoken, {
       onError: () => {
-        // 待つ間に次を書いていたら、その前に戻す
-        setDraft((next) => (next ? `${message}\n${next}` : message));
+        // 待つ間に次を書いていたら、その前に戻す。戻した文を、次に聞き取った言葉で消さない
+        voice.drop();
+        setDraft((next) =>
+          next ? `${spoken.message}\n${next}` : spoken.message,
+        );
+        if (spoken.inputMethod === "voice") setInputMethod("voice");
       },
+    });
+  };
+
+  const listen = () => {
+    const before = draft.trimEnd();
+    voice.start((heard) => {
+      const text = before ? `${before} ${heard}` : heard;
+      setDraft(text.slice(0, MESSAGE_MAX));
+      setInputMethod("voice");
     });
   };
 
@@ -66,7 +91,7 @@ export function ChatSheet({ articleId, onClose }: Props) {
         {data ? (
           <ChatLog
             messages={data.messages}
-            sending={isPending ? variables : null}
+            sending={isPending ? variables.message : null}
             opener={
               articleId === null
                 ? words.chat.aboutLibrary
@@ -89,9 +114,19 @@ export function ChatSheet({ articleId, onClose }: Props) {
             {words.chat.failed}
           </p>
         )}
+        <VoiceNote state={voice.state} isSupported={voice.isSupported} />
         <MessageForm
           draft={draft}
-          onDraft={setDraft}
+          onDraft={write}
+          voiceButton={
+            voice.isSupported && (
+              <VoiceButton
+                isListening={voice.state === "listening"}
+                onStart={listen}
+                onFinish={voice.finish}
+              />
+            )
+          }
           canSend={data !== undefined && !isPending && draft.trim() !== ""}
           onSend={send}
         />

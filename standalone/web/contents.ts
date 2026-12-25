@@ -74,6 +74,14 @@ export const contents: RoomContents = {
       recorded: "記録しました",
       failed: "返事をもらえませんでした。もう一度送ってください",
     },
+    voice: {
+      listening:
+        "聞いています。話し終えたらマイクをもう一度押し、確かめてから送ってください",
+      unsupported: "この端末では声を使えません。文字で書いてください",
+      notAllowed:
+        "マイクを使えません。端末かブラウザの設定で許してから、もう一度押してください",
+      failed: "うまく聞き取れませんでした。もう一度マイクを押してください",
+    },
     profile: {
       interestsMissing: "集めるものを書いてください",
       saving: "保存しています",

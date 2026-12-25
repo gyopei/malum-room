@@ -127,6 +127,17 @@ export interface RoomWords {
     /** 返事をもらえない。書いたものは、欄に戻してある */
     failed: string;
   };
+  /** キャラクターに、声で話しかけるところ */
+  voice: {
+    /** 聞いている。もう一度マイクを押すと終わることと、確かめてから送ることを教える */
+    listening: string;
+    /** 声を使えない端末。文字で書いてもらう */
+    unsupported: string;
+    /** マイクを許していない。どこで許すかを教える */
+    notAllowed: string;
+    /** 聞き取れない */
+    failed: string;
+  };
   /** 関心プロファイルを書く画面 */
   profile: {
     /** 「集めるもの」が空のまま、保存しようとした */

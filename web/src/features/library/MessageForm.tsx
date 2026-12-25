@@ -1,4 +1,4 @@
-import type { KeyboardEvent } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
 import { MESSAGE_MAX } from "../../../../contract/chat";
 import { LineIcon } from "../../components/LineIcon";
 import { useRoomHost } from "../../host/room-host";
@@ -7,12 +7,20 @@ interface Props {
   /** 書きかけの文 */
   draft: string;
   onDraft: (text: string) => void;
+  /** 声で入れるボタン。声を使えない端末では出さない */
+  voiceButton: ReactNode;
   canSend: boolean;
   onSend: () => void;
 }
 
 /** キャラクターに言うことを書いて送るところ。Enter でも送れる。改行は Shift と Enter。 */
-export function MessageForm({ draft, onDraft, canSend, onSend }: Props) {
+export function MessageForm({
+  draft,
+  onDraft,
+  voiceButton,
+  canSend,
+  onSend,
+}: Props) {
   const { character, words } = useRoomHost().contents;
   return (
     <form
@@ -22,6 +30,7 @@ export function MessageForm({ draft, onDraft, canSend, onSend }: Props) {
       }}
       className="border-line flex items-end gap-2 border-t px-4 pt-3"
     >
+      {voiceButton}
       <textarea
         aria-label={`${character.name}へのメッセージ`}
         rows={1}
