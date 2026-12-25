@@ -1,0 +1,143 @@
+import { expect, test } from "./room";
+
+test("看板から図書館に入り、棚の記事を開いて読める。読んだ記事は下へ移り、立ち上げ直しても残っている", async ({
+  page,
+  room,
+}) => {
+  await page.goto(room.url);
+  await page.getByRole("button", { name: "図書館への入口（未読3件）" }).click();
+  await expect(page.getByText("未読 3冊")).toBeVisible();
+  await expect(page.getByRole("img")).toHaveAccessibleName(
+    "開いた本を差し出す、白くて丸い生きもの",
+  );
+  const unread = page.getByRole("list", { name: "未読" });
+  await expect(unread.getByRole("button")).toHaveText([
+    /灯台の光/,
+    /水車小屋/,
+    /雲の名前/,
+  ]);
+
+  await unread.getByRole("button", { name: /灯台の光/ }).click();
+  const article = page.getByRole("article");
+  await expect(article).toContainText(
+    "しくみ · Sample Magazine · 2026/12/20詳訳",
+  );
+  await expect(article.getByRole("heading")).toHaveText([
+    "灯台の光は、なぜ遠くまで届くのか",
+    "英語記事の詳訳ダイジェスト",
+    "明かりを大きくしても、遠くへは届かない",
+    "光を1つの向きに束ねる",
+    "回る光は、灯台の名札になる",
+    "いまも残る工夫",
+  ]);
+  await expect(
+    article.getByRole("link", { name: "出典を読む" }),
+  ).toHaveAttribute("href", "https://example.com/why-lighthouses-reach");
+
+  await page.getByRole("button", { name: "棚に戻る" }).click();
+  await expect(page.getByText("未読 2冊")).toBeVisible();
+  const read = page.getByRole("list", { name: "読んだもの" });
+  await expect(read.getByRole("button")).toHaveText([/灯台の光/]);
+
+  await room.stop();
+  await room.start();
+  await page.goto(room.url);
+  await page.getByRole("button", { name: "図書館への入口（未読2件）" }).click();
+  await read.getByRole("button").click();
+  await expect(article).toContainText("光を1つの向きに束ねる");
+});
+
+test("全部読むと、そう伝え、看板の数が消える", async ({ page, room }) => {
+  await page.goto(room.url);
+  await page.getByRole("button", { name: "図書館への入口" }).click();
+  for (const title of [/灯台の光/, /水車小屋/, /雲の名前/]) {
+    await page.getByRole("button", { name: title }).click();
+    await page.getByRole("button", { name: "棚に戻る" }).click();
+  }
+
+  await expect(page.getByText("全部読みました")).toBeVisible();
+  await expect(page.getByText("読んだもの 3冊")).toBeVisible();
+  await expect(page.getByRole("img")).toHaveAccessibleName(
+    "首から札を下げた、白くて丸い生きもの",
+  );
+  await page.getByRole("button", { name: "お部屋に戻る" }).click();
+  await expect(
+    page.getByRole("button", { name: "図書館への入口", exact: true }),
+  ).toBeVisible();
+});
+
+test("本文の無い記事は、要約と出典だけを出す", async ({ page, room }) => {
+  await page.goto(room.url);
+  await page.getByRole("button", { name: "図書館への入口" }).click();
+  await page.getByRole("button", { name: /雲の名前/ }).click();
+  await expect(page.getByRole("article")).toHaveText(
+    "暮らし雲の名前を覚えると、散歩が少し長くなる空を見上げるきっかけになる、10種類の雲の見分け方。形と高さの2つだけを見ればよい、という話。出典を読むhttps://example.com/ten-clouds",
+  );
+});
+
+test("長い記事を下まで読んでも戻るボタンが見えていて、戻った棚は上から始まる", async ({
+  page,
+  room,
+}) => {
+  await page.setViewportSize({ width: 390, height: 500 });
+  await page.goto(room.url);
+  await page.getByRole("button", { name: "図書館への入口" }).click();
+  await page.getByRole("button", { name: /灯台の光/ }).click();
+  await expect(page.getByText("英語記事の詳訳ダイジェスト")).toBeVisible();
+  await page.getByText("https://example.com/").scrollIntoViewIfNeeded();
+  await expect(page.getByRole("heading", { level: 1 })).not.toBeInViewport();
+
+  const back = page.getByRole("button", { name: "棚に戻る" });
+  await expect(back).toBeInViewport({ ratio: 1 });
+  await back.click();
+  await expect(page.getByText("未読 2冊")).toBeInViewport({ ratio: 1 });
+});
+
+test("棚や本文を待つ間も、開けなくても、そう伝えて、後からもう一度開ける", async ({
+  page,
+  room,
+}) => {
+  /** 待たせてから、つながらないことにする。返ってきた関数を呼ぶまで待たせる。 */
+  const cut = async (name: string) => {
+    const answer = Promise.withResolvers<void>();
+    await page.route(`**/actions/${name}`, async (route) => {
+      await answer.promise;
+      await route.abort();
+    });
+    return answer.resolve;
+  };
+  const alert = page.getByRole("alert");
+  const retry = page.getByRole("button", { name: "もう一度" });
+
+  const giveUpShelf = await cut("getLibrary");
+  await page.goto(room.url);
+  await page.getByRole("button", { name: "図書館への入口" }).click();
+  await expect(page.getByText("棚を開いています")).toBeVisible();
+  giveUpShelf();
+  await expect(alert).toHaveText("棚を開けませんでした");
+  await page.unrouteAll();
+  await retry.click();
+  await expect(page.getByText("未読 3冊")).toBeVisible();
+
+  const giveUpBody = await cut("getArticle");
+  await page.getByRole("button", { name: /灯台の光/ }).click();
+  await expect(page.getByText("本文を開いています")).toBeVisible();
+  giveUpBody();
+  await expect(alert).toHaveText("本文を開けませんでした");
+  await expect(page.getByRole("heading")).toHaveText(
+    "灯台の光は、なぜ遠くまで届くのか",
+  );
+  await page.unrouteAll();
+  await retry.click();
+  await expect(page.getByText("英語記事の詳訳ダイジェスト")).toBeVisible();
+  await expect(alert).toBeHidden();
+});
+
+test("棚が空なら、そう伝える", async ({ page, room }) => {
+  await page.route("**/actions/getLibrary", (route) =>
+    route.fulfill({ json: { articles: [] } }),
+  );
+  await page.goto(room.url);
+  await page.getByRole("button", { name: "図書館への入口" }).click();
+  await expect(page.getByText("棚はまだ空です")).toBeVisible();
+});

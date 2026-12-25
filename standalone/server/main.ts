@@ -7,6 +7,7 @@ import path from "node:path";
 import { createRoomActions } from "../../server/src/actions/room-actions";
 import page from "../web/index.html";
 import { answer } from "./answer";
+import { fillShelf } from "./sample-articles";
 import { sampleWeather } from "./sample-weather";
 
 const repository = path.resolve(import.meta.dir, "../..");
@@ -26,6 +27,7 @@ const actions = createRoomActions({
   now,
   fetchWeather: sampleWeather(now),
 });
+await fillShelf(actions);
 
 const server = serve({
   // 使うのはこの端末だけ。ほかの端末からはつながらない

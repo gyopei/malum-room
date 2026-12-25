@@ -13,7 +13,9 @@ export interface RoomHost {
 export interface RoomContents {
   character: {
     name: string;
-    picture: { src: string; alt: string };
+    picture: Picture;
+    /** 本を差し出している絵。図書館に、読んでいない記事があるときに出す */
+    offering: Picture;
     /** 開いたときに出ている一言 */
     greeting: string;
     /** つつかれるたびに、前から順に出すセリフ */
@@ -24,6 +26,12 @@ export interface RoomContents {
   /** 天気に添える地名 */
   placeName: string;
   words: RoomWords;
+}
+
+export interface Picture {
+  src: string;
+  /** 絵を見られない人に、絵の代わりに伝える説明 */
+  alt: string;
 }
 
 /** 使う人に話しかける文。ボタンや項目の名前は、どの部屋でも同じなので入れない。 */
@@ -39,6 +47,20 @@ export interface RoomWords {
     refreshFailed: string;
     /** 取り直せず、前の天気を出している。取った時刻の後ろに付く */
     stale: string;
+  };
+  library: {
+    /** 棚が届くのを待っている */
+    loading: string;
+    /** 棚を開けない */
+    unavailable: string;
+    /** 棚に1冊も無い。棚のいちばん上に、大きく出る */
+    empty: string;
+    /** 棚の記事を全部読んだ。棚のいちばん上に、大きく出る */
+    allRead: string;
+    /** 記事の本文が届くのを待っている */
+    bodyLoading: string;
+    /** 記事の本文を開けない */
+    bodyUnavailable: string;
   };
 }
 
