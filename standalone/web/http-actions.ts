@@ -5,6 +5,16 @@ import type { ScreenActions } from "../../web/src/host/room-host";
 export const httpActions: ScreenActions = {
   getWeather: post("getWeather", actions.getWeather),
   refreshWeather: post("refreshWeather", actions.refreshWeather),
+  getNotifications: post("getNotifications", actions.getNotifications),
+  markNotificationRead: post(
+    "markNotificationRead",
+    actions.markNotificationRead,
+  ),
+  markAllNotificationsRead: post(
+    "markAllNotificationsRead",
+    actions.markAllNotificationsRead,
+  ),
+  deleteNotification: post("deleteNotification", actions.deleteNotification),
   getLibrary: post("getLibrary", actions.getLibrary),
   getArticle: post("getArticle", actions.getArticle),
   markRead: post("markRead", actions.markRead),

@@ -1,7 +1,11 @@
 import { useState } from "react";
+import { Bubble } from "../../components/Bubble";
 import { japanTime } from "../../components/japan-time";
 import { Sheet } from "../../components/Sheet";
 import { LibrarySign } from "../../features/library/LibrarySign";
+import { NotificationBubble } from "../../features/notifications/NotificationBubble";
+import { NotificationPanel } from "../../features/notifications/NotificationPanel";
+import { useNotifications } from "../../features/notifications/use-notifications";
 import { useWeather } from "../../features/weather/use-weather";
 import { WeatherPanel } from "../../features/weather/WeatherPanel";
 import { WeatherSummary } from "../../features/weather/WeatherSummary";
@@ -13,22 +17,29 @@ import { Clock } from "./Clock";
 export function HomePage({ onEnterLibrary }: { onEnterLibrary: () => void }) {
   const { character, backdrop } = useRoomHost().contents;
   const { weather } = useWeather();
-  const [line, setLine] = useState(character.greeting);
+  const { unread = [] } = useNotifications().data ?? {};
+  const [newest] = unread;
+  /** つつかれて言ったセリフ。言っていなければ null で、通知か挨拶が吹き出しに出る */
+  const [line, setLine] = useState<string | null>(null);
   const [pokes, setPokes] = useState(0);
-  const [showsWeather, setShowsWeather] = useState(false);
+  const [panel, setPanel] = useState<"weather" | "notifications" | null>(null);
 
   const poke = () => {
     const lines = character.linesFor({
       hour: japanTime(new Date()).hour,
       weather: weather?.kind ?? null,
+      hasUnread: unread.length > 0,
     });
-    setLine(lines[pokes % lines.length] ?? character.greeting);
+    setLine(lines[pokes % lines.length] ?? null);
     setPokes(pokes + 1);
   };
 
-  const openWeather = () => {
-    setLine(character.greeting);
-    setShowsWeather(true);
+  const open = (next: "weather" | "notifications") => {
+    setLine(null);
+    setPanel(next);
+  };
+  const close = () => {
+    setPanel(null);
   };
 
   return (
@@ -45,23 +56,45 @@ export function HomePage({ onEnterLibrary }: { onEnterLibrary: () => void }) {
 
       <header className="relative px-6 pt-[calc(1.25rem+var(--room-safe-top))] [text-shadow:0_2px_12px_rgb(0_0_0/0.9)]">
         <Clock />
-        <WeatherSummary onOpen={openWeather} />
+        <WeatherSummary
+          onOpen={() => {
+            open("weather");
+          }}
+        />
       </header>
       <div className="[container-type:size] relative flex flex-1 items-end justify-center px-4">
-        <Character line={line} pokes={pokes} onPoke={poke} />
+        <Character
+          bubble={
+            newest && line === null ? (
+              <NotificationBubble
+                notification={newest}
+                unreadCount={unread.length}
+                onOpen={() => {
+                  open("notifications");
+                }}
+              />
+            ) : (
+              <Bubble key={line} className="font-display text-lg">
+                {line ?? character.greeting}
+              </Bubble>
+            )
+          }
+          pokes={pokes}
+          onPoke={poke}
+        />
         <nav aria-label="ほかの場所" className="absolute top-5 left-4">
           <LibrarySign onEnter={onEnterLibrary} />
         </nav>
       </div>
 
-      {showsWeather && (
-        <Sheet
-          title="天気"
-          onClose={() => {
-            setShowsWeather(false);
-          }}
-        >
+      {panel === "weather" && (
+        <Sheet title="天気" onClose={close}>
           <WeatherPanel />
+        </Sheet>
+      )}
+      {panel === "notifications" && (
+        <Sheet title="通知" onClose={close}>
+          <NotificationPanel />
         </Sheet>
       )}
     </main>

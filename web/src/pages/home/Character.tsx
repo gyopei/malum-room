@@ -1,26 +1,20 @@
+import type { ReactNode } from "react";
 import { useRoomHost } from "../../host/room-host";
 
 interface Props {
-  line: string;
+  /** 頭の右上に出す吹き出し */
+  bubble: ReactNode;
   /** つつかれた回数。増えるたびに、絵が少し動く */
   pokes: number;
   onPoke: () => void;
 }
 
-export function Character({ line, pokes, onPoke }: Props) {
+export function Character({ bubble, pokes, onPoke }: Props) {
   const { name, picture } = useRoomHost().contents.character;
   return (
     <div className="relative aspect-square w-[min(88vw,440px,100cqh)]">
-      <p
-        role="status"
-        className="font-display absolute top-0 right-0 z-10 max-w-[78vw]"
-      >
-        <span
-          key={line}
-          className="bg-ink motion-safe:animate-bubble block rounded-2xl rounded-br-sm px-4 py-2 text-lg leading-snug whitespace-pre-wrap text-black shadow-xl shadow-black/50"
-        >
-          {line}
-        </span>
+      <p role="status" className="absolute top-0 right-0 z-10 max-w-[78vw]">
+        {bubble}
       </p>
       <button
         type="button"
