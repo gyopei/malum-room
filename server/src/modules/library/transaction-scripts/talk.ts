@@ -23,7 +23,7 @@ interface Spoken {
   inputMethod: InputMethod;
 }
 
-/** キャラクターに話しかけて、返事をもらう。返事をもらえてから、言ったことと一緒に残す。感想なら、それも記録する。 */
+/** キャラクターに話しかけて、返事をもらう。返事をもらえてから、言ったことと一緒に残す。反応なら、それも記録する。 */
 export async function talk(
   { articles, chat, feedback, profile, writeReply, now }: Tools,
   { articleId, message, inputMethod }: Spoken,

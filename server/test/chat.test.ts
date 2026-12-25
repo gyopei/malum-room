@@ -1,33 +1,29 @@
 import { beforeEach, describe, expect, test } from "bun:test";
-import { sql } from "drizzle-orm";
-import type { LibSQLDatabase } from "drizzle-orm/libsql";
 import { InvalidRequest } from "../../contract/actions";
 import {
   createRoomActions,
-  type Feedback,
+  type Reply,
   type SpokenTo,
 } from "../src/actions/room-actions";
 import { hostWith, openDatabase } from "./room";
 
 const at = "2026-12-24T12:00:00.000Z";
 
-let db: LibSQLDatabase;
 let actions: ReturnType<typeof createRoomActions>;
 /** キャラクターに渡されたこと。 */
 let spokenTo: SpokenTo[];
-/** 次の返事に付ける感想。 */
-let feedback: Feedback | null;
+/** 次の返事に付ける反応。 */
+let feedback: Reply["feedback"];
 /** 返事を考えている間に起きること。 */
 let whileThinking: () => Promise<unknown>;
 
 beforeEach(async () => {
-  db = await openDatabase();
   spokenTo = [];
   feedback = null;
   whileThinking = () => Promise.resolve();
   actions = createRoomActions(
     hostWith({
-      db,
+      db: await openDatabase(),
       now: () => new Date(at),
       writeReply: async (given) => {
         spokenTo.push(given);
@@ -60,10 +56,7 @@ function refusal(articleId: number | null, message = "話") {
     .catch((error: unknown) => error);
 }
 
-const feedbackRows = () =>
-  db.all(
-    sql`select article_id, rating, comment, input_method from library_feedback`,
-  );
+const recorded = async () => (await actions.getFeedback({})).items;
 
 describe("キャラクターと話す", () => {
   test("言ったことと返事が、古い順に残る。会話は、記事ごとと、図書館全体で分かれる", async () => {
@@ -124,7 +117,7 @@ describe("キャラクターと話す", () => {
   test("感想だけを、言った方法と一緒に記録し、返事に印を付ける", async () => {
     await shelve(1);
     await actions.sendChatMessage({ articleId: 1, message: "これは何の話？" });
-    expect(await feedbackRows()).toEqual([]);
+    expect(await recorded()).toEqual([]);
 
     feedback = { rating: "interested", comment: "空の話を増やす" };
     const { sent, reply } = await actions.sendChatMessage({
@@ -135,18 +128,20 @@ describe("キャラクターと話す", () => {
     feedback = { rating: null, comment: "短いほうがいい" };
     await actions.sendChatMessage({ message: "短く", inputMethod: "voice" });
 
-    expect(await feedbackRows()).toEqual([
+    expect(await recorded()).toMatchObject([
       {
-        article_id: 1,
-        rating: "interested",
-        comment: "空の話を増やす",
-        input_method: "text",
-      },
-      {
-        article_id: null,
+        articleId: null,
         rating: null,
         comment: "短いほうがいい",
-        input_method: "voice",
+        inputMethod: "voice",
+        createdAt: at,
+      },
+      {
+        articleId: 1,
+        rating: "interested",
+        comment: "空の話を増やす",
+        inputMethod: "text",
+        createdAt: at,
       },
     ]);
   });
@@ -156,7 +151,7 @@ describe("キャラクターと話す", () => {
     whileThinking = () => Promise.reject(new Error("眠っている"));
     expect(await refusal(null)).toEqual(new Error("眠っている"));
     expect(await texts(null)).toEqual([]);
-    expect(await feedbackRows()).toEqual([]);
+    expect(await recorded()).toEqual([]);
   });
 
   test("棚に無い記事の話は断る。返事を待つ間に外された記事の会話も残さない", async () => {
@@ -168,7 +163,7 @@ describe("キャラクターと話す", () => {
     whileThinking = () => actions.deleteArticle({ id: 1 });
     expect(await refusal(1)).toBeInstanceOf(InvalidRequest);
     expect(await texts(1)).toEqual([]);
-    expect(await feedbackRows()).toEqual([]);
+    expect(await recorded()).toEqual([]);
   });
 
   test("空の発言と、2000字を超える発言は断る", async () => {
@@ -190,7 +185,7 @@ describe("キャラクターと話す", () => {
   });
 });
 
-test("記事を棚から外すと、その記事の会話と感想だけが消える", async () => {
+test("記事を棚から外すと、その記事の会話と反応だけが消える", async () => {
   await shelve(1);
   await shelve(2);
   feedback = { rating: "not_interested", comment: "合わない" };
@@ -203,8 +198,8 @@ test("記事を棚から外すと、その記事の会話と感想だけが消�
   expect(await texts(1)).toEqual([]);
   expect(await texts(2)).toHaveLength(2);
   expect(await texts(null)).toHaveLength(2);
-  expect(await feedbackRows()).toMatchObject([
-    { article_id: 2 },
-    { article_id: null },
+  expect(await recorded()).toMatchObject([
+    { articleId: null },
+    { articleId: 2 },
   ]);
 });

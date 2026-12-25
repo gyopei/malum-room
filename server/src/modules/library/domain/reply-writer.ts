@@ -1,4 +1,5 @@
 import type { ChatMessage } from "../../../../../contract/chat";
+import type { Feedback } from "../../../../../contract/feedback";
 import type {
   Article,
   FullArticle,
@@ -20,16 +21,9 @@ export interface SpokenTo {
 
 export interface Reply {
   text: string;
-  /** 言われたことが、次に集める記事に効く感想なら、その中身。質問や雑談なら null */
-  feedback: Feedback | null;
+  /** 言われたことが、次に集める記事に効く感想なら、反応として記録する中身。質問や雑談なら null */
+  feedback: Pick<Feedback, "rating" | "comment"> | null;
 }
 
-export interface Feedback {
-  /** 好みのどちらとも言えない希望や指摘なら null */
-  rating: "interested" | "not_interested" | null;
-  /** 次に記事を集めるときに読む文 */
-  comment: string;
-}
-
-/** キャラクターの返事を考える。話し方と、何を感想とみなすかは、動かす場所が決める。考えられなければ投げる。 */
+/** キャラクターの返事を考える。話し方と、何を反応として記録するかは、動かす場所が決める。考えられなければ投げる。 */
 export type ReplyWriter = (spokenTo: SpokenTo) => Promise<Reply>;

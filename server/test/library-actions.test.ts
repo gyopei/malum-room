@@ -92,6 +92,8 @@ describe("棚", () => {
       origin: "manual" as const,
       collectedAt: startsAt,
       readAt: "2026-12-24T12:01:00.000Z",
+      latestRating: null,
+      feedback: [],
     };
     expect((await actions.getLibrary({})).articles).toEqual([listed]);
     expect(await read(1)).toEqual({ ...listed, body: longBody });

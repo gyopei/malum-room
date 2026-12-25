@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { chatMessage, inputMethod, MESSAGE_MAX } from "./chat";
+import { articleFeedback, feedbackEntry, feedbackSummary } from "./feedback";
 import {
   article,
   collectedArticle,
@@ -27,21 +28,23 @@ export const actions = {
   },
 
   /**
-   * 棚の記事を、本文を付けずに返す。読んでいないものが上で、どちらも新しく並んだ順。
+   * 棚の記事を、本文を付けず、反応を付けて返す。読んでいないものが上で、どちらも新しく並んだ順。
    * 関心プロファイルと、記事を集める仕事の様子も一緒に返す。関心プロファイルは、まだ書いていなければ null。
    */
   getLibrary: {
     request: z.object({ limit: z.int().positive().max(200).default(100) }),
     response: z.object({
-      articles: z.array(article),
+      articles: z.array(article.extend(articleFeedback.shape)),
       profile: profile.nullable(),
       status: collectStatus,
     }),
   },
-  /** 記事を1件、本文も付けて返す。無ければ null。 */
+  /** 記事を1件、本文と反応を付けて返す。無ければ null。 */
   getArticle: {
     request: z.object({ id: articleId }),
-    response: z.object({ article: fullArticle.nullable() }),
+    response: z.object({
+      article: fullArticle.extend(articleFeedback.shape).nullable(),
+    }),
   },
   /**
    * 記事を1件、棚に並べる。同じ出典の記事があれば、増やさずに書き換える。
@@ -61,7 +64,7 @@ export const actions = {
     response: z.object({ ok: z.boolean() }),
   },
   /**
-   * 記事を棚から外す。その記事についての会話と感想も消える。
+   * 記事を棚から外す。その記事についての会話と反応も消える。
    * 後で同じ出典の記事を並べると、読んでいない新しい記事になる。
    */
   deleteArticle: {
@@ -96,7 +99,7 @@ export const actions = {
   },
   /**
    * キャラクターに話しかけ、返事を待って、言ったことと一緒に返す。どちらも会話に残る。
-   * 次に集める記事に効く感想だったときは、感想としても記録する。返事をもらえなければ、何も残さない。
+   * 次に集める記事に効く感想だったときは、反応としても記録する。返事をもらえなければ、何も残さない。
    */
   sendChatMessage: {
     request: z.object({
@@ -105,6 +108,15 @@ export const actions = {
       inputMethod: inputMethod.default("text"),
     }),
     response: z.object({ sent: chatMessage, reply: chatMessage }),
+  },
+  /** 記録した反応を、新しい順に返す。数は、返しきれない古いものも入れて数える。どんな記事を集めるかを見直せるように、関心プロファイルも付ける。 */
+  getFeedback: {
+    request: z.object({ limit: z.int().positive().max(200).default(50) }),
+    response: z.object({
+      items: z.array(feedbackEntry),
+      summary: feedbackSummary,
+      profile: profile.nullable(),
+    }),
   },
 };
 

@@ -9,7 +9,7 @@ export const chatMessage = z.object({
   /** user は部屋を使う人、character は部屋に住むキャラクター */
   role: z.enum(["user", "character"]),
   text: z.string(),
-  /** 言われたことを、感想として記録した返事か */
+  /** 言われたことを、反応として記録した返事か */
   recorded: z.boolean(),
   createdAt: z.iso.datetime(),
 });
