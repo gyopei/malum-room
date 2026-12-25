@@ -18,6 +18,8 @@ export function japanTime(date: Date) {
   return {
     /** 「12月24日（木）」 */
     day: `${part("month")}月${part("day")}日（${part("weekday")}）`,
+    /** 「12/24」 */
+    date: `${part("month")}/${part("day")}`,
     /** 「21:05」 */
     time: `${part("hour")}:${part("minute")}`,
     seconds: part("second"),

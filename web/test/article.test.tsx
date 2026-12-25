@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { Article } from "../../contract/library";
+import { ArticleCard } from "../src/features/library/ArticleCard";
 import { ArticleFacts } from "../src/features/library/ArticleFacts";
 import { ArticleText } from "../src/features/library/ArticleText";
 
@@ -74,5 +75,17 @@ describe("記事に添えること", () => {
       "<span>読みもの · 2026/12/20</span>",
     );
     expect(dated("2026年12月")).toBe("<span>読みもの · 2026年12月</span>");
+  });
+
+  test("棚では、並んだ日と時刻を日本時間で添える", () => {
+    const collectedAt = "2026-12-31T15:05:00.000Z";
+    expect(
+      html(
+        <ArticleCard
+          article={{ ...article, collectedAt }}
+          onOpen={() => undefined}
+        />,
+      ),
+    ).toContain("<span>1/1 00:05 に並んだ</span>");
   });
 });
