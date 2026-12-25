@@ -9,7 +9,7 @@ interface Props {
 
 /** 棚に並ぶ1冊。押すと開く。 */
 export function ArticleCard({ article, onOpen }: Props) {
-  const { date, time } = japanTime(new Date(article.collectedAt));
+  const { dateTime } = japanTime(new Date(article.collectedAt));
   const unread = article.readAt === null;
   return (
     <button
@@ -25,7 +25,7 @@ export function ArticleCard({ article, onOpen }: Props) {
         {article.summary}
       </span>
       <span className="font-display text-ink-dim mt-3 block text-xs">
-        {date} {time} に並んだ
+        {dateTime} に並んだ
       </span>
     </button>
   );

@@ -51,7 +51,7 @@ export function CollectNews({ status, onOpenProfile }: Props) {
         <>
           {status.asOf && !status.error && (
             <p className="font-display text-ink-dim mt-2 text-xs">
-              {writtenTime(status.asOf)} に収集
+              {japanTime(new Date(status.asOf)).dateTime} に収集
             </p>
           )}
           {data?.capped && <Note>{words.capped}</Note>}
@@ -72,9 +72,4 @@ function Note({ children }: { children: string }) {
       {children}
     </p>
   );
-}
-
-function writtenTime(iso: string): string {
-  const { date, time } = japanTime(new Date(iso));
-  return `${date} ${time}`;
 }
