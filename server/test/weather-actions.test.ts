@@ -19,7 +19,7 @@ import {
   type WeatherSource,
 } from "../src/actions/room-actions";
 import type { Database } from "../src/db/database";
-import { openDatabase, report } from "./room";
+import { hostWith, openDatabase, report } from "./room";
 
 const MINUTE = 60 * 1000;
 const start = new Date("2026-12-24T21:00:00+09:00");
@@ -32,14 +32,16 @@ class TestRoom {
   actions;
 
   constructor(db: Database) {
-    this.actions = createRoomActions({
-      db,
-      now: () => this.now,
-      fetchWeather: () => {
-        this.fetched += 1;
-        return this.source();
-      },
-    });
+    this.actions = createRoomActions(
+      hostWith({
+        db,
+        now: () => this.now,
+        fetchWeather: () => {
+          this.fetched += 1;
+          return this.source();
+        },
+      }),
+    );
   }
 
   wait(minutes: number) {

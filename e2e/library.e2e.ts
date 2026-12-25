@@ -224,13 +224,24 @@ test("棚や本文を待つ間も、開けなくても、そう伝えて、後�
   await expect(alert).toBeHidden();
 });
 
-test("棚が空なら、そう伝える", async ({ page, room }) => {
+test("棚が空なら、そう伝えて、集め方を教える", async ({ page, room }) => {
   await page.route("**/actions/getLibrary", (route) =>
-    route.fulfill({ json: { articles: [], profile: null } }),
+    route.fulfill({
+      json: {
+        articles: [],
+        profile: null,
+        status: { running: false, error: null, asOf: null },
+      },
+    }),
   );
   await page.goto(room.url);
   await page.getByRole("button", { name: "図書館への入口" }).click();
   await expect(page.getByText("棚はまだ空です")).toBeVisible();
+  await expect(
+    page.getByText(
+      "「集めてくる」を押すと、関心に合いそうな記事を探してきます",
+    ),
+  ).toBeVisible();
 });
 
 test("関心プロファイルを書いて保存すると、立ち上げ直しても残っている", async ({

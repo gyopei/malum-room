@@ -1,4 +1,12 @@
-import { desc, eq, getTableColumns, isNotNull } from "drizzle-orm";
+import {
+  and,
+  count,
+  desc,
+  eq,
+  getTableColumns,
+  gte,
+  isNotNull,
+} from "drizzle-orm";
 import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 import type { Article, FullArticle } from "../../../../../contract/library";
 import type { Database } from "../../../db/database";
@@ -20,12 +28,17 @@ const articles = sqliteTable("library_articles", {
 });
 
 type Row = typeof articles.$inferInsert;
+type NewRow = Omit<Row, "id" | "readAt">;
 
 export interface Articles {
   /** 読んでいないものが上で、どちらも新しく並んだ順。 */
   list(limit: number): Promise<Article[]>;
   find(id: number): Promise<FullArticle | null>;
-  add(row: Omit<Row, "id" | "readAt">): Promise<number>;
+  /** `since` から後に、集めて並べた記事の数。 */
+  countCollected(since: Date): Promise<number>;
+  add(row: NewRow): Promise<number>;
+  /** 同じ出典の記事が無ければ並べる。並べたかどうかを返す。 */
+  addIfNew(row: NewRow): Promise<boolean>;
   /** 同じ出典の記事を書き換えて、番号を返す。無ければ undefined。 */
   revise(sourceUrl: string, change: Partial<Row>): Promise<number | undefined>;
   setReadAt(id: number, readAt: Date | null): Promise<void>;
@@ -55,6 +68,16 @@ export function articlesIn(db: Database): Articles {
       return row ? withWrittenTimes(row) : null;
     },
 
+    async countCollected(since) {
+      const [found] = await db
+        .select({ number: count() })
+        .from(articles)
+        .where(
+          and(eq(articles.origin, "collect"), gte(articles.collectedAt, since)),
+        );
+      return found?.number ?? 0;
+    },
+
     async add(row) {
       const [added] = await db
         .insert(articles)
@@ -62,6 +85,15 @@ export function articlesIn(db: Database): Articles {
         .returning({ id: articles.id });
       if (!added) throw new Error("記事を並べられなかった");
       return added.id;
+    },
+
+    async addIfNew(row) {
+      const added = await db
+        .insert(articles)
+        .values(row)
+        .onConflictDoNothing({ target: articles.sourceUrl })
+        .returning({ id: articles.id });
+      return added.length > 0;
     },
 
     async revise(sourceUrl, change) {

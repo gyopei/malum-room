@@ -1,11 +1,9 @@
-import { useState } from "react";
 import type { Article } from "../../../../contract/library";
-import { japanTime } from "../../components/japan-time";
-import { LineIcon } from "../../components/LineIcon";
 import { useRoomHost } from "../../host/room-host";
 import { ArticleCard } from "./ArticleCard";
-import { QuietButton } from "./QuietButton";
+import { CollectNews } from "./CollectNews";
 import { Retry } from "./Retry";
+import { ShelfHeading } from "./ShelfHeading";
 import { useMarkRead, useShelf } from "./use-library";
 
 interface Props {
@@ -13,7 +11,7 @@ interface Props {
   onOpenProfile: () => void;
 }
 
-/** 棚。開いた記事は、読んだことになる。 */
+/** 棚。読んでいない記事が上、読んだ記事が下に並ぶ。開いた記事は、読んだことになる。 */
 export function Shelf({ onOpenArticle, onOpenProfile }: Props) {
   const words = useRoomHost().contents.words.library;
   const { data, isFetching, refetch } = useShelf();
@@ -26,42 +24,17 @@ export function Shelf({ onOpenArticle, onOpenProfile }: Props) {
       <Retry message={words.unavailable} onRetry={refetch} />
     );
   }
-  return (
-    <ShelvedArticles
-      unread={data.unread}
-      read={data.read}
-      onOpen={({ id, readAt }) => {
-        if (readAt === null) markRead({ id, read: true });
-        onOpenArticle(id);
-      }}
-      onOpenProfile={onOpenProfile}
-    />
-  );
-}
 
-interface ShelvedProps {
-  unread: Article[];
-  read: Article[];
-  onOpen: (article: Article) => void;
-  onOpenProfile: () => void;
-}
-
-/** 棚に並んだ記事。読んでいないものが上、読んだものが下。 */
-function ShelvedArticles({
-  unread,
-  read,
-  onOpen,
-  onOpenProfile,
-}: ShelvedProps) {
-  const { character, words } = useRoomHost().contents;
-  const [openedAt] = useState(() => new Date());
+  const { unread, read, status } = data;
   const cards = (articles: Article[]) =>
     articles.map((article) => (
       <li key={article.id}>
         <ArticleCard
           article={article}
           onOpen={() => {
-            onOpen(article);
+            const { id, readAt } = article;
+            if (readAt === null) markRead({ id, read: true });
+            onOpenArticle(id);
           }}
         />
       </li>
@@ -69,40 +42,14 @@ function ShelvedArticles({
 
   return (
     <>
-      <div className="flex items-end justify-between gap-4 pt-3">
-        <div className="font-display">
-          <p className="text-ink-dim text-sm">{japanTime(openedAt).day}</p>
-          <p className="mt-1 text-3xl">
-            {unread.length > 0
-              ? `未読 ${unread.length}冊`
-              : read.length > 0
-                ? words.library.allRead
-                : words.library.empty}
-          </p>
-        </div>
-        {unread.length > 0 ? (
-          <img
-            {...character.offering}
-            className="border-line size-28 shrink-0 rounded-2xl border object-cover"
-          />
-        ) : (
-          <img
-            {...character.picture}
-            className="h-28 shrink-0 [image-rendering:var(--room-image-rendering)]"
-          />
-        )}
-      </div>
+      <ShelfHeading unread={unread.length} read={read.length} />
+      <CollectNews status={status} onOpenProfile={onOpenProfile} />
 
-      <div className="mt-4">
-        <QuietButton onClick={onOpenProfile}>
-          <LineIcon
-            path="M4 8h9M17 8h3M4 16h3M11 16h9M15 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4M9 14a2 2 0 1 0 0 4 2 2 0 0 0 0-4"
-            className="size-4"
-          />
-          関心プロファイル
-        </QuietButton>
-      </div>
-
+      {unread.length + read.length === 0 && (
+        <p className="mt-14 text-center leading-relaxed text-balance">
+          {words.emptyGuide}
+        </p>
+      )}
       {unread.length > 0 && (
         <ul aria-label="未読" className="mt-6 space-y-3">
           {cards(unread)}

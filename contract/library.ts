@@ -44,6 +44,22 @@ export const newArticle = z.object({
   publishedAt: z.string().trim().max(50).nullable().default(null),
 });
 
+/** 集めてきた記事。http でない URL や、種類に合わない長さの本文は、ここでは断らずに並べるときに飛ばす。1件のために、ほかの記事まで並ばなくなるのを防ぐ。 */
+export const collectedArticle = newArticle.extend({
+  body: z.string().trim().min(1).max(20_000),
+  bodyKind,
+  sourceUrl: z.url().max(2000),
+});
+
+/** 記事を集める仕事の様子。 */
+export const collectStatus = z.object({
+  running: z.boolean(),
+  /** うまくいかなかった理由。うまくいっていれば null */
+  error: z.string().nullable(),
+  /** 前に集め終えた時刻 */
+  asOf: z.iso.datetime().nullable(),
+});
+
 /** 関心プロファイルの欄1つに書ける長さ。 */
 export const PROFILE_TEXT_MAX = 2000;
 
@@ -66,5 +82,7 @@ export type BodyKind = z.infer<typeof bodyKind>;
 export type Article = z.infer<typeof article>;
 export type FullArticle = z.infer<typeof fullArticle>;
 export type NewArticle = z.infer<typeof newArticle>;
+export type CollectedArticle = z.infer<typeof collectedArticle>;
+export type CollectStatus = z.infer<typeof collectStatus>;
 export type NewProfile = z.infer<typeof newProfile>;
 export type Profile = z.infer<typeof profile>;

@@ -38,12 +38,22 @@ export const contents: RoomContents = {
       loading: "棚を開いています",
       unavailable: "棚を開けませんでした",
       empty: "棚はまだ空です",
+      emptyGuide: "「集めてくる」を押すと、関心に合いそうな記事を探してきます",
       allRead: "全部読みました",
       bodyLoading: "本文を開いています",
       bodyUnavailable: "本文を開けませんでした",
       markUnreadFailed: "未読に戻せませんでした",
       confirmRemoval: "本当に外しますか？",
       removeFailed: "棚から外せませんでした",
+    },
+    collecting: {
+      running: "集めています",
+      runningNote: "本文まで読んで選ぶので、少し時間がかかります",
+      capped: "今日の分は、もう並んでいます。続きは明日にします",
+      notStarted:
+        "集め始められませんでした。少し待ってから、もう一度押してください",
+      failed:
+        "前に集めたときは、うまくいきませんでした。棚の記事はそのままです",
     },
     profile: {
       interestsMissing: "集めるものを書いてください",

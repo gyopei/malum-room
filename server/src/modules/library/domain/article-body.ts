@@ -12,11 +12,18 @@ export function withKind(
   if (!body) return null;
 
   const bodyKind = kind ?? (body.length >= DIGEST_MIN ? "digest" : "guide");
-  if (bodyKind === "digest" && body.length < DIGEST_MIN) {
-    throw new InvalidRequest(`digest の本文は、${DIGEST_MIN}字以上にする`);
-  }
-  if (bodyKind === "guide" && body.length > GUIDE_MAX) {
-    throw new InvalidRequest(`guide の本文は、${GUIDE_MAX}字までにする`);
-  }
+  const problem = lengthProblem(body, bodyKind);
+  if (problem) throw new InvalidRequest(problem);
   return { body, bodyKind };
+}
+
+/** 本文の長さが種類に合わなければ、その理由を返す。 */
+export function lengthProblem(body: string, kind: BodyKind): string | null {
+  if (kind === "digest" && body.length < DIGEST_MIN) {
+    return `digest の本文は、${DIGEST_MIN}字以上にする`;
+  }
+  if (kind === "guide" && body.length > GUIDE_MAX) {
+    return `guide の本文は、${GUIDE_MAX}字までにする`;
+  }
+  return null;
 }
