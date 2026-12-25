@@ -51,14 +51,16 @@ function Choices({ id, onDone, onRemove }: Props & { onRemove: () => void }) {
         >
           未読に戻す
         </QuietButton>
-        <QuietButton disabled={isPending} onClick={onRemove}>
-          <span className="text-ink-dim flex items-center gap-1.5">
-            <LineIcon
-              path="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"
-              className="size-4"
-            />
-            棚から外す
-          </span>
+        <QuietButton
+          className="text-ink-dim"
+          disabled={isPending}
+          onClick={onRemove}
+        >
+          <LineIcon
+            path="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"
+            className="size-4"
+          />
+          棚から外す
         </QuietButton>
       </div>
     </>
