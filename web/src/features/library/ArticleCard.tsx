@@ -10,13 +10,14 @@ interface Props {
 /** 棚に並ぶ1冊。押すと開く。 */
 export function ArticleCard({ article, onOpen }: Props) {
   const { date, time } = japanTime(new Date(article.collectedAt));
+  const unread = article.readAt === null;
   return (
     <button
       type="button"
       onClick={onOpen}
-      className="border-line bg-surface hover:bg-surface-raised block w-full rounded-2xl border p-4 text-left transition-colors"
+      className={`border-line bg-surface hover:bg-surface-raised block w-full rounded-2xl border p-4 text-left transition-colors ${unread ? "" : "opacity-75"}`}
     >
-      <ArticleFacts article={article} />
+      <ArticleFacts article={article} marked={unread} />
       <span className="mt-2 block text-lg leading-snug font-bold">
         {article.title}
       </span>

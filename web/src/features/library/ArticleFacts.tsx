@@ -2,13 +2,24 @@ import type { Article } from "../../../../contract/library";
 
 const kinds = { digest: "詳訳", guide: "日本語記事" };
 
+interface Props {
+  article: Article;
+  /** まだ読んでいない印を付けるか */
+  marked?: boolean;
+}
+
 /** 分類、出典、出典の日付、本文の種類。分からないものは出さない。 */
-export function ArticleFacts({ article }: { article: Article }) {
+export function ArticleFacts({ article, marked = false }: Props) {
   const { category, sourceName, publishedAt, bodyKind } = article;
   const facts = [category, sourceName, publishedAt && dateLabel(publishedAt)];
   return (
     <span className="text-ink-dim flex flex-wrap items-center gap-2 text-xs">
-      {facts.filter(Boolean).join(" · ")}
+      <span>
+        {marked && (
+          <span className="bg-accent mr-2 inline-block size-2 rounded-full" />
+        )}
+        {facts.filter(Boolean).join(" · ")}
+      </span>
       {bodyKind && (
         <span className="border-line rounded-full border px-1.5 py-0.5">
           {kinds[bodyKind]}

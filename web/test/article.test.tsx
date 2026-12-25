@@ -64,28 +64,38 @@ describe("記事に添えること", () => {
         bodyKind: "guide",
       }),
     ).toBe(
-      "<span>読みもの · 見本新聞 · 2026/12/1<span>日本語記事</span></span>",
+      "<span><span>読みもの · 見本新聞 · 2026/12/1</span><span>日本語記事</span></span>",
     );
-    expect(facts({})).toBe("<span>読みもの</span>");
+    expect(facts({})).toBe("<span><span>読みもの</span></span>");
   });
 
   test("日付に時刻が付いていれば除き、違う書き方なら、出典のまま出す", () => {
     const dated = (publishedAt: string) => facts({ publishedAt });
     expect(dated("2026-12-20T09:00:00Z")).toBe(
-      "<span>読みもの · 2026/12/20</span>",
+      "<span><span>読みもの · 2026/12/20</span></span>",
     );
-    expect(dated("2026年12月")).toBe("<span>読みもの · 2026年12月</span>");
+    expect(dated("2026年12月")).toBe(
+      "<span><span>読みもの · 2026年12月</span></span>",
+    );
   });
 
+  const card = (change: Partial<Article>) =>
+    html(
+      <ArticleCard
+        article={{ ...article, ...change }}
+        onOpen={() => undefined}
+      />,
+    );
+
   test("棚では、並んだ日と時刻を日本時間で添える", () => {
-    const collectedAt = "2026-12-31T15:05:00.000Z";
-    expect(
-      html(
-        <ArticleCard
-          article={{ ...article, collectedAt }}
-          onOpen={() => undefined}
-        />,
-      ),
-    ).toContain("<span>1/1 00:05 に並んだ</span>");
+    expect(card({ collectedAt: "2026-12-31T15:05:00.000Z" })).toContain(
+      "<span>1/1 00:05 に並んだ</span>",
+    );
+  });
+
+  test("棚では、読んでいない記事にだけ印が付く", () => {
+    const mark = "<span></span>読みもの";
+    expect(card({ readAt: null })).toContain(mark);
+    expect(card({ readAt: "2026-12-24T13:00:00.000Z" })).not.toContain(mark);
   });
 });
