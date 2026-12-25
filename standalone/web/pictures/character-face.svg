@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <radialGradient id="body" cx="0.42" cy="0.32" r="0.8">
+      <stop stop-color="#ffffff" />
+      <stop offset="1" stop-color="#d9d4ea" />
+    </radialGradient>
+  </defs>
+
+  <rect width="400" height="400" fill="#4a4a72" />
+
+  <!-- 体と、頭の葉 -->
+  <path d="M200 118q-7-34 10-58" fill="none" stroke="#5f8f6f" stroke-width="9" stroke-linecap="round" />
+  <path d="M210 62q40-40 78-16-26 40-78 16Z" fill="#8cc79a" />
+  <path d="M208 64q-30-40-68-24 16 40 68 24Z" fill="#6fae82" />
+  <path d="M200 112c108 0 176 82 176 206v100H24V318C24 194 92 112 200 112Z" fill="url(#body)" />
+
+  <!-- 顔 -->
+  <ellipse cx="136" cy="256" rx="18" ry="26" fill="#33304a" />
+  <ellipse cx="264" cy="256" rx="18" ry="26" fill="#33304a" />
+  <circle cx="143" cy="245" r="7" fill="#fff" />
+  <circle cx="271" cy="245" r="7" fill="#fff" />
+  <ellipse cx="90" cy="300" rx="26" ry="15" fill="#f2b8c0" />
+  <ellipse cx="310" cy="300" rx="26" ry="15" fill="#f2b8c0" />
+  <path d="M181 292q19 19 38 0" fill="none" stroke="#33304a" stroke-width="8" stroke-linecap="round" />
+</svg>
