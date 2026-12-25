@@ -1,3 +1,4 @@
+import { LineIcon } from "../../components/LineIcon";
 import { useRoomHost } from "../../host/room-host";
 import { ArticleActions } from "./ArticleActions";
 import { ArticleBody } from "./ArticleBody";
@@ -39,9 +40,13 @@ export function ArticleView({ id, onDone }: Props) {
           href={sourceUrl}
           target="_blank"
           rel="noreferrer"
-          className="mt-8 inline-flex min-h-11 items-center text-sm font-bold underline underline-offset-4"
+          className="mt-8 inline-flex min-h-11 items-center gap-2 text-sm font-bold underline underline-offset-4"
         >
           出典を読む
+          <LineIcon
+            path="M13 5h6v6M19 5l-9 9M17 14v5H5V7h5"
+            className="size-4"
+          />
         </a>
         <p className="text-ink-dim text-xs break-all">{sourceUrl}</p>
       </article>
