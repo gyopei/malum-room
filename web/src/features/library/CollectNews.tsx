@@ -1,4 +1,3 @@
-import type { ComponentProps } from "react";
 import type { CollectStatus } from "../../../../contract/library";
 import { japanTime } from "../../components/japan-time";
 import { LineIcon } from "../../components/LineIcon";
@@ -47,13 +46,15 @@ export function CollectNews({ status, onOpenProfile }: Props) {
         </QuietButton>
       </div>
       {isRunning ? (
-        <Note role="status">{words.runningNote}</Note>
+        <Note>{words.runningNote}</Note>
       ) : (
         <>
           {status.asOf && !status.error && (
-            <Note>{writtenTime(status.asOf)} に収集</Note>
+            <p className="font-display text-ink-dim mt-2 text-xs">
+              {writtenTime(status.asOf)} に収集
+            </p>
           )}
-          {data?.capped && <Note role="status">{words.capped}</Note>}
+          {data?.capped && <Note>{words.capped}</Note>}
           {problem && (
             <p role="alert" className="text-danger mt-2 text-sm">
               {problem}
@@ -65,8 +66,12 @@ export function CollectNews({ status, onOpenProfile }: Props) {
   );
 }
 
-function Note(props: ComponentProps<"p">) {
-  return <p className="text-ink-dim mt-2 text-sm" {...props} />;
+function Note({ children }: { children: string }) {
+  return (
+    <p role="status" className="text-ink-dim mt-2 text-sm">
+      {children}
+    </p>
+  );
 }
 
 function writtenTime(iso: string): string {
