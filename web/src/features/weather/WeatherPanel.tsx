@@ -7,7 +7,9 @@ export function WeatherPanel() {
   const { placeName, words } = useRoomHost().contents;
   const { weather, isPending } = useWeather();
   const refresh = useRefreshWeather();
-  const failed = refresh.isError || refresh.data?.weather === null;
+  // 取り直せなかったときは、前の天気か null が返る
+  const failed =
+    refresh.isError || (refresh.data && (refresh.data.weather?.stale ?? true));
 
   return (
     <>

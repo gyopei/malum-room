@@ -117,6 +117,26 @@ test("天気を押すと詳しい表示が開き、取り直せる。立ち上�
   await expect(page.getByRole("button", { name: "見本町 雨" })).toBeVisible();
 });
 
+test("取り直せなかったら、前の天気を出したまま、そう伝える", async ({
+  page,
+  room,
+}) => {
+  await page.goto(room.url);
+  await page.getByRole("button", { name: "見本町 晴れ" }).click();
+  await page.route("**/actions/refreshWeather", async (route) => {
+    const before = await route.fetch({ url: `${room.url}actions/getWeather` });
+    const { weather } = (await before.json()) as { weather: object };
+    await route.fulfill({ json: { weather: { ...weather, stale: true } } });
+  });
+
+  const panel = page.getByRole("dialog", { name: "天気" });
+  await panel.getByRole("button", { name: "取り直す" }).click();
+  await expect(panel).toContainText("時点。取り直せなかったので、前の天気です");
+  await expect(panel.getByRole("alert")).toHaveText(
+    "取れませんでした。少し待ってから、もう一度押してください",
+  );
+});
+
 test("天気を待つ間も、取れなくても、お部屋は開いていて、後からもう一度見られる", async ({
   page,
   room,
