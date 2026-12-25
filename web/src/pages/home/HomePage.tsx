@@ -42,7 +42,7 @@ export function HomePage() {
       <div className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-linear-to-b from-black/80 via-black/45 to-transparent" />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-72 bg-linear-to-t from-black/90 via-black/50 to-transparent" />
 
-      <header className="relative px-6 pt-5 [text-shadow:0_2px_12px_rgb(0_0_0/0.9)]">
+      <header className="relative px-6 pt-[calc(1.25rem+var(--room-safe-top))] [text-shadow:0_2px_12px_rgb(0_0_0/0.9)]">
         <Clock />
         <WeatherSummary onOpen={openWeather} />
       </header>

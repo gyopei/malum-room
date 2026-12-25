@@ -26,6 +26,50 @@ test("お部屋を開くと、時計とキャラクターと天気が見える�
   expect([...requested]).toEqual([room.url]);
 });
 
+test("動かす場所のページに色や書体が付いていても、お部屋の見た目は変わらない", async ({
+  page,
+  room,
+}) => {
+  await page.clock.setFixedTime("2026-12-24T21:05:09+09:00");
+  await page.goto(room.url);
+  await page.addStyleTag({
+    content: `
+      :root { color-scheme: light }
+      body { background: white; color: navy; font-family: serif }
+    `,
+  });
+
+  const day = page.getByText("12月24日（木）");
+  await expect(day).toHaveCSS("color", "rgb(245, 242, 236)");
+  await expect(day).toHaveCSS("font-family", "system-ui, sans-serif");
+  await expect(day).toHaveCSS("color-scheme", "dark");
+});
+
+test("動かす場所が上と下に重ねるものの分だけ、お部屋が低くなり、時計は切り欠きを避けて下がる", async ({
+  page,
+  room,
+}) => {
+  await page.goto(room.url);
+  const main = page.getByRole("main");
+  const clock = page.getByText(/^\d\d:\d\d \d\d$/);
+  const measure = async () => ({
+    height: (await main.boundingBox())?.height ?? 0,
+    clockTop: (await clock.boundingBox())?.y ?? 0,
+  });
+  const before = await measure();
+
+  await page.addStyleTag({
+    content: `
+      :root { --room-inset-top: 50px; --room-inset-bottom: 20px; --room-safe-top: 30px }
+    `,
+  });
+
+  expect(await measure()).toEqual({
+    height: before.height - 70,
+    clockTop: before.clockTop + 30,
+  });
+});
+
 test("キャラクターをつつくたびに、天気と時刻に合わせたセリフが順に出る", async ({
   page,
   room,

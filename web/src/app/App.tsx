@@ -6,7 +6,10 @@ import "./theme.css";
 export function App({ host }: { host: RoomHost }) {
   return (
     <RoomHostProvider host={host}>
-      <HomePage />
+      {/* 動かす場所のページにも、色や書体が付いていることがある。引き継がないように、ここで決める */}
+      <div className="bg-dots text-ink font-body scheme-dark">
+        <HomePage />
+      </div>
     </RoomHostProvider>
   );
 }

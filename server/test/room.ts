@@ -1,12 +1,11 @@
 import { createClient } from "@libsql/client";
-import { drizzle } from "drizzle-orm/libsql";
+import { drizzle, type LibSQLDatabase } from "drizzle-orm/libsql";
 import { migrate } from "drizzle-orm/libsql/migrator";
 import { fileURLToPath } from "node:url";
 import type { WeatherReport } from "../../contract/weather";
-import type { Database } from "../src/db/database";
 
 /** 表だけがある、空の DB。`url` を渡すと、同じ DB をもう一度開ける。 */
-export async function openDatabase(url = ":memory:"): Promise<Database> {
+export async function openDatabase(url = ":memory:"): Promise<LibSQLDatabase> {
   const db = drizzle(createClient({ url }));
   await migrate(db, {
     migrationsFolder: fileURLToPath(new URL("../migrations", import.meta.url)),

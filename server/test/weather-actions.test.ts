@@ -8,6 +8,7 @@ import {
   test,
 } from "bun:test";
 import { sql } from "drizzle-orm";
+import type { LibSQLDatabase } from "drizzle-orm/libsql";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -62,7 +63,7 @@ class TestRoom {
   }
 }
 
-let db: Database;
+let db: LibSQLDatabase;
 let room: TestRoom;
 let log: Mock<typeof console.error>;
 
