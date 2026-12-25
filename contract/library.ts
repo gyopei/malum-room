@@ -44,7 +44,27 @@ export const newArticle = z.object({
   publishedAt: z.string().trim().max(50).nullable().default(null),
 });
 
+/** 関心プロファイルの欄1つに書ける長さ。 */
+export const PROFILE_TEXT_MAX = 2000;
+
+/** 関心プロファイル。どんな記事を集めるかを、読む人の言葉で書いたもの。 */
+export const newProfile = z.object({
+  /** 集めるもの */
+  interests: z.string().trim().min(1).max(PROFILE_TEXT_MAX),
+  /** 避けるもの */
+  avoid: z.string().trim().max(PROFILE_TEXT_MAX).default(""),
+});
+
+/** 保存した関心プロファイル。 */
+export const profile = z.object({
+  interests: z.string(),
+  avoid: z.string(),
+  updatedAt: z.iso.datetime(),
+});
+
 export type BodyKind = z.infer<typeof bodyKind>;
 export type Article = z.infer<typeof article>;
 export type FullArticle = z.infer<typeof fullArticle>;
 export type NewArticle = z.infer<typeof newArticle>;
+export type NewProfile = z.infer<typeof newProfile>;
+export type Profile = z.infer<typeof profile>;

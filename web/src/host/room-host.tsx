@@ -18,6 +18,7 @@ export type ScreenActions = Pick<
   | "getArticle"
   | "markRead"
   | "deleteArticle"
+  | "saveProfile"
 >;
 
 /** 部屋の中身。絵、名前、セリフ、口調、地名は、ここだけから入る。 */
@@ -78,6 +79,17 @@ export interface RoomWords {
     confirmRemoval: string;
     /** 記事を棚から外せない */
     removeFailed: string;
+  };
+  /** 関心プロファイルを書く画面 */
+  profile: {
+    /** 「集めるもの」が空のまま、保存しようとした */
+    interestsMissing: string;
+    /** 保存を待っている。ボタンの中に出る */
+    saving: string;
+    /** 保存した */
+    saved: string;
+    /** 保存できない。書いたものは、欄に残っている */
+    saveFailed: string;
   };
 }
 

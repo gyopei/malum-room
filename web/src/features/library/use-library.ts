@@ -4,15 +4,16 @@ import { useRoomHost } from "../../host/room-host";
 
 const queryKey = ["library"];
 
-/** 棚の記事を、読んでいないものと読んだものに分けて受け取る。看板の数も、ここから数える。 */
+/** 棚の記事を、読んでいないものと読んだものに分けて受け取る。看板の数も、ここから数える。関心プロファイルも付いてくる。 */
 export function useShelf() {
   const { actions } = useRoomHost();
   return useQuery({
     queryKey,
     queryFn: () => actions.getLibrary({}),
-    select: ({ articles }) => ({
+    select: ({ articles, profile }) => ({
       unread: articles.filter(({ readAt }) => readAt === null),
       read: articles.filter(({ readAt }) => readAt !== null),
+      profile,
     }),
   });
 }
@@ -56,10 +57,26 @@ export function useRemoveArticle() {
         queryKey,
         (shelf) =>
           shelf && {
+            ...shelf,
             articles: shelf.articles.filter((article) => article.id !== id),
           },
       );
       return queryClient.invalidateQueries({ queryKey, exact: true });
+    },
+  });
+}
+
+/** 関心プロファイルを保存する。保存したものは返事で分かるので、棚は読み直さない。 */
+export function useSaveProfile() {
+  const { actions } = useRoomHost();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: actions.saveProfile,
+    onSuccess: ({ profile }) => {
+      queryClient.setQueryData<ActionResponse<"getLibrary">>(
+        queryKey,
+        (shelf) => shelf && { ...shelf, profile },
+      );
     },
   });
 }
