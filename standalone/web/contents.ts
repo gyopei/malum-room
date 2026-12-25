@@ -45,6 +45,12 @@ export const contents: RoomContents = {
       confirmRemoval: "本当に外しますか？",
       removeFailed: "棚から外せませんでした",
     },
+    profile: {
+      interestsMissing: "集めるものを書いてください",
+      saving: "保存しています",
+      saved: "保存しました。次に集めるときから使います",
+      saveFailed: "保存できませんでした",
+    },
   },
 };
 

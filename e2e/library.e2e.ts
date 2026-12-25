@@ -230,3 +230,76 @@ test("棚が空なら、そう伝える", async ({ page, room }) => {
   await page.getByRole("button", { name: "図書館への入口" }).click();
   await expect(page.getByText("棚はまだ空です")).toBeVisible();
 });
+
+test("関心プロファイルを書いて保存すると、立ち上げ直しても残っている", async ({
+  page,
+  room,
+}) => {
+  const interests = page.getByRole("textbox", { name: "集めるもの" });
+  const avoid = page.getByRole("textbox", { name: "避けるもの" });
+  const open = async () => {
+    await page.goto(room.url);
+    await page.getByRole("button", { name: "図書館への入口" }).click();
+    await page.getByRole("button", { name: "関心プロファイル" }).click();
+  };
+  await open();
+  await expect(interests).toHaveValue("");
+  await interests.fill("空と海の話");
+  await avoid.fill("怖い話");
+  // 棚を読み直せなくても、保存したものは手元に残る
+  await page.route("**/actions/getLibrary", (route) => route.abort());
+  await page.getByRole("button", { name: "保存する" }).click();
+  const saved = page.getByText("保存しました。次に集めるときから使います");
+  await expect(saved).toBeVisible();
+
+  // 続きを書くと、保存した知らせは消える。保存しなければ残らない
+  await avoid.pressSequentially("と痛い話");
+  await expect(saved).toBeHidden();
+  await page.getByRole("button", { name: "棚に戻る" }).click();
+  await page.getByRole("button", { name: "関心プロファイル" }).click();
+  await expect(interests).toHaveValue("空と海の話");
+  await expect(avoid).toHaveValue("怖い話");
+  await page.unrouteAll();
+
+  await room.stop();
+  await room.start();
+  await open();
+  await expect(interests).toHaveValue("空と海の話");
+  await expect(avoid).toHaveValue("怖い話");
+});
+
+test("関心プロファイルを保存できなければ、そう伝えて、書いたものを残す", async ({
+  page,
+  room,
+}) => {
+  await page.goto(room.url);
+  await page.getByRole("button", { name: "図書館への入口" }).click();
+  await page.getByRole("button", { name: "関心プロファイル" }).click();
+  const interests = page.getByRole("textbox", { name: "集めるもの" });
+  const save = page.getByRole("button", { name: "保存する" });
+  const alert = page.getByRole("alert");
+
+  await interests.fill(" ");
+  await save.click();
+  await expect(alert).toHaveText("集めるものを書いてください");
+  await interests.fill("空と海の話");
+  await expect(alert).toBeHidden();
+
+  const answer = Promise.withResolvers<void>();
+  await page.route("**/actions/saveProfile", async (route) => {
+    await answer.promise;
+    await route.abort();
+  });
+  await save.click();
+  await expect(
+    page.getByRole("button", { name: "保存しています" }),
+  ).toBeDisabled();
+  answer.resolve();
+  await expect(alert).toHaveText("保存できませんでした");
+  await expect(interests).toHaveValue("空と海の話");
+
+  await page.unrouteAll();
+  await save.click();
+  await expect(page.getByText("保存しました")).toBeVisible();
+  await expect(alert).toBeHidden();
+});
