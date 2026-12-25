@@ -1,5 +1,8 @@
 import { z } from "zod";
+import { article, fullArticle, newArticle } from "./library";
 import { weather } from "./weather";
+
+const articleId = z.int().positive();
 
 /** アクションの名前と、要求と返事の形。画面の外からも、この名前で呼ばれる。 */
 export const actions = {
@@ -13,18 +16,49 @@ export const actions = {
     request: z.object({}),
     response: z.object({ weather: weather.nullable() }),
   },
+
+  /** 棚の記事を、本文を付けずに返す。読んでいないものが上で、どちらも新しく並んだ順。 */
+  getLibrary: {
+    request: z.object({ limit: z.int().positive().max(200).default(100) }),
+    response: z.object({ articles: z.array(article) }),
+  },
+  /** 記事を1件、本文も付けて返す。無ければ null。 */
+  getArticle: {
+    request: z.object({ id: articleId }),
+    response: z.object({ article: fullArticle.nullable() }),
+  },
+  /**
+   * 記事を1件、棚に並べる。同じ出典の記事があれば、増やさずに書き換える。
+   * そのとき、読んだかどうかは変えない。本文、大事な理由、出典の名前と日付は、渡されなければ前のまま残す。
+   */
+  addArticle: {
+    request: newArticle,
+    response: z.object({
+      id: z.number(),
+      added: z.boolean(),
+      updated: z.boolean(),
+    }),
+  },
+  /** 記事を読んだことにする。`read` が false なら、読んでいないことに戻す。 */
+  markRead: {
+    request: z.object({ id: articleId, read: z.boolean() }),
+    response: z.object({ ok: z.boolean() }),
+  },
 };
 
-/** アクション1つ分の約束。 */
-export interface ActionContract<Request, Response> {
-  request: z.ZodType<Request>;
+/** 頼まれたことが、約束や決まりに合わない。頼んだ側が直せるように、理由を書く。 */
+export class InvalidRequest extends Error {}
+
+/** アクション1つ分の約束。`Asked` は頼むときの形、`Request` は省いたものを補った後の形。 */
+export interface ActionContract<Asked, Request, Response> {
+  request: z.ZodType<Request, Asked>;
   response: z.ZodType<Response>;
 }
 
 type Actions = typeof actions;
 
 export type ActionName = keyof Actions;
-export type ActionRequest<Name extends ActionName> = z.infer<
+export type ActionRequest<Name extends ActionName> = z.input<
   Actions[Name]["request"]
 >;
 export type ActionResponse<Name extends ActionName> = z.infer<

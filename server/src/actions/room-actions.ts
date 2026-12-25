@@ -1,9 +1,12 @@
 import {
   actions,
   type ActionContract,
+  InvalidRequest,
   type RoomActions,
 } from "../../../contract/actions";
 import type { Database } from "../db/database";
+import { articlesIn } from "../modules/library/repositories/articles";
+import { addArticle } from "../modules/library/transaction-scripts/add-article";
 import type { WeatherSource } from "../modules/weather/domain/weather-source";
 import { weatherCacheIn } from "../modules/weather/repositories/weather-cache";
 import { getWeather } from "../modules/weather/transaction-scripts/get-weather";
@@ -17,12 +20,10 @@ export interface ServerHost {
   now: () => Date;
 }
 
-/** 要求の形が、契約と違う。 */
-export class InvalidRequest extends Error {}
-
 /** アクションを作る。要求と返事は、動くときにも契約で確かめる。 */
 export function createRoomActions({ db, fetchWeather, now }: ServerHost) {
   const weather = { cache: weatherCacheIn(db), fetchWeather, now };
+  const articles = articlesIn(db);
 
   return {
     getWeather: checked(actions.getWeather, async () => ({
@@ -31,11 +32,25 @@ export function createRoomActions({ db, fetchWeather, now }: ServerHost) {
     refreshWeather: checked(actions.refreshWeather, async () => ({
       weather: await getWeather(weather, { refresh: true }),
     })),
+
+    getLibrary: checked(actions.getLibrary, async ({ limit }) => ({
+      articles: await articles.list(limit),
+    })),
+    getArticle: checked(actions.getArticle, async ({ id }) => ({
+      article: await articles.find(id),
+    })),
+    addArticle: checked(actions.addArticle, (given) =>
+      addArticle({ articles, now }, given),
+    ),
+    markRead: checked(actions.markRead, async ({ id, read }) => {
+      await articles.setReadAt(id, read ? now() : null);
+      return { ok: true };
+    }),
   } satisfies RoomActions;
 }
 
-function checked<Request, Response>(
-  { request, response }: ActionContract<Request, Response>,
+function checked<Asked, Request, Response>(
+  { request, response }: ActionContract<Asked, Request, Response>,
   run: (request: Request) => Promise<Response>,
 ) {
   return async (asked: unknown): Promise<Response> => {

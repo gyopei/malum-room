@@ -1,8 +1,5 @@
-import { isActionName } from "../../contract/actions";
-import {
-  type createRoomActions,
-  InvalidRequest,
-} from "../../server/src/actions/room-actions";
+import { InvalidRequest, isActionName } from "../../contract/actions";
+import type { createRoomActions } from "../../server/src/actions/room-actions";
 
 /** 名前で頼まれたアクションを動かし、結果を JSON で返す。 */
 export async function answer(

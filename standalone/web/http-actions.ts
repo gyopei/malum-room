@@ -8,13 +8,17 @@ import {
 export const httpActions: RoomActions = {
   getWeather: post("getWeather", actions.getWeather),
   refreshWeather: post("refreshWeather", actions.refreshWeather),
+  getLibrary: post("getLibrary", actions.getLibrary),
+  getArticle: post("getArticle", actions.getArticle),
+  addArticle: post("addArticle", actions.addArticle),
+  markRead: post("markRead", actions.markRead),
 };
 
-function post<Request, Response>(
+function post<Asked, Request, Response>(
   name: string,
-  { response }: ActionContract<Request, Response>,
+  { response }: ActionContract<Asked, Request, Response>,
 ) {
-  return async (request: Request): Promise<Response> => {
+  return async (request: Asked): Promise<Response> => {
     const answer = await fetch(`/actions/${name}`, {
       method: "POST",
       headers: { "content-type": "application/json" },

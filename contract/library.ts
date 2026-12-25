@@ -1,0 +1,50 @@
+import { z } from "zod";
+
+/** 本文の種類。digest は英語の記事を詳しく訳したもの、guide は日本語の記事の短い案内。 */
+export const bodyKind = z.enum(["digest", "guide"]);
+
+/** 出典の URL。画面でリンクにするので、開くと何かが動く形（javascript: など）は受け取らない。 */
+const sourceUrl = z.url({ protocol: /^https?$/ }).max(2000);
+
+/** 棚に並んでいる記事。 */
+export const article = z.object({
+  id: z.number(),
+  title: z.string(),
+  /** 棚に出す、2〜3文の要約 */
+  summary: z.string(),
+  bodyKind: bodyKind.nullable(),
+  /** 読む人にとって、なぜ大事か。画面には出さない */
+  whyItMatters: z.string(),
+  category: z.string(),
+  sourceName: z.string(),
+  sourceUrl,
+  /** 出典に書いてあった日付。書き方は出典のまま */
+  publishedAt: z.string().nullable(),
+  /** collect は集めてきたもの、manual は持ち込まれたもの */
+  origin: z.enum(["collect", "manual"]),
+  /** 棚に並んだ時刻 */
+  collectedAt: z.iso.datetime(),
+  readAt: z.iso.datetime().nullable(),
+});
+
+/** 本文も付けた記事。空行で段落を分け、`## ` で見出し、`- ` で箇条書き、`**` で強調にする。 */
+export const fullArticle = article.extend({ body: z.string().nullable() });
+
+/** 棚に並べる記事。 */
+export const newArticle = z.object({
+  title: z.string().trim().min(1).max(300),
+  summary: z.string().trim().min(1).max(2000),
+  body: z.string().trim().max(20_000).nullable().default(null),
+  /** 言わなければ、本文の長さで決まる */
+  bodyKind: bodyKind.nullable().default(null),
+  whyItMatters: z.string().trim().max(1000).default(""),
+  category: z.string().trim().min(1).max(50).default("その他"),
+  sourceName: z.string().trim().max(200).default(""),
+  sourceUrl,
+  publishedAt: z.string().trim().max(50).nullable().default(null),
+});
+
+export type BodyKind = z.infer<typeof bodyKind>;
+export type Article = z.infer<typeof article>;
+export type FullArticle = z.infer<typeof fullArticle>;
+export type NewArticle = z.infer<typeof newArticle>;
