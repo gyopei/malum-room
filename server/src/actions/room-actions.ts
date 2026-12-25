@@ -4,6 +4,7 @@ import {
   InvalidRequest,
   type RoomActions,
 } from "../../../contract/actions";
+import type { NewNotification } from "../../../contract/notifications";
 import type { Database } from "../db/database";
 import { feedbackOn, summarize } from "../modules/library/domain/feedback";
 import type {
@@ -26,6 +27,7 @@ import {
 } from "../modules/library/transaction-scripts/collect-news";
 import { removeArticle } from "../modules/library/transaction-scripts/remove-article";
 import { talk } from "../modules/library/transaction-scripts/talk";
+import { notificationsIn } from "../modules/notifications/repositories/notifications";
 import type { WeatherSource } from "../modules/weather/domain/weather-source";
 import { weatherCacheIn } from "../modules/weather/repositories/weather-cache";
 import { getWeather } from "../modules/weather/transaction-scripts/get-weather";
@@ -60,7 +62,15 @@ export function createRoomActions(host: ServerHost) {
   const profile = profileIn(db);
   const chat = chatIn(db);
   const feedback = feedbackIn(db);
-  const collecting = { articles, feedback, profile, collector, now };
+  const notifications = notificationsIn(db);
+  const collecting = {
+    articles,
+    feedback,
+    profile,
+    collector,
+    notify: (given: NewNotification) => notifications.add(given, now()),
+    now,
+  };
   const talking = { articles, chat, feedback, profile, writeReply, now };
 
   return {
@@ -70,6 +80,31 @@ export function createRoomActions(host: ServerHost) {
     refreshWeather: checked(actions.refreshWeather, async () => ({
       weather: await getWeather(weather, { refresh: true }),
     })),
+
+    getNotifications: checked(actions.getNotifications, async () => ({
+      notifications: await notifications.list(),
+    })),
+    addNotification: checked(actions.addNotification, async (given) => ({
+      id: await notifications.add(given, now()),
+    })),
+    markNotificationRead: checked(
+      actions.markNotificationRead,
+      async ({ id }) => {
+        await notifications.markRead(id, now());
+        return { ok: true };
+      },
+    ),
+    markAllNotificationsRead: checked(
+      actions.markAllNotificationsRead,
+      async () => {
+        await notifications.markAllRead(now());
+        return { ok: true };
+      },
+    ),
+    deleteNotification: checked(actions.deleteNotification, async ({ id }) => {
+      await notifications.remove(id);
+      return { ok: true };
+    }),
 
     getLibrary: checked(actions.getLibrary, async ({ limit }) => {
       const shelved = await articles.list(limit);

@@ -10,9 +10,11 @@ import {
   newProfile,
   profile,
 } from "./library";
+import { newNotification, notification } from "./notifications";
 import { weather } from "./weather";
 
 const articleId = z.int().positive();
+const notificationId = z.int();
 
 /** アクションの名前と、要求と返事の形。画面の外からも、この名前で呼ばれる。 */
 export const actions = {
@@ -25,6 +27,32 @@ export const actions = {
   refreshWeather: {
     request: z.object({}),
     response: z.object({ weather: weather.nullable() }),
+  },
+
+  /** 通知を、新しい順に50件まで返す。 */
+  getNotifications: {
+    request: z.object({}),
+    response: z.object({ notifications: z.array(notification) }),
+  },
+  /** 通知を1件届ける。読むまでは、いちばん新しいものの題が、お部屋の吹き出しに出る。 */
+  addNotification: {
+    request: newNotification,
+    response: z.object({ id: z.number() }),
+  },
+  /** 通知を1件、読んだことにする。 */
+  markNotificationRead: {
+    request: z.object({ id: notificationId }),
+    response: z.object({ ok: z.boolean() }),
+  },
+  /** 読んでいない通知を全部、読んだことにする。 */
+  markAllNotificationsRead: {
+    request: z.object({}),
+    response: z.object({ ok: z.boolean() }),
+  },
+  /** 通知を1件消す。 */
+  deleteNotification: {
+    request: z.object({ id: notificationId }),
+    response: z.object({ ok: z.boolean() }),
   },
 
   /**
@@ -86,7 +114,7 @@ export const actions = {
       status: collectStatus,
     }),
   },
-  /** 集まった記事を棚に並べる。画面からは呼ばず、集めた側が呼ぶ。よいものから順に渡すと、今日の分に足りるまで並べる。 */
+  /** 集まった記事を棚に並べる。画面からは呼ばず、集めた側が呼ぶ。よいものから順に渡すと、今日の分に足りるまで並べて、通知を届ける。 */
   saveCollectedArticles: {
     request: z.object({ articles: z.array(collectedArticle).max(6) }),
     response: z.object({ added: z.number(), status: collectStatus }),
