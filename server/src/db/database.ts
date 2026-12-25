@@ -6,5 +6,5 @@ import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
  */
 export type Database = Pick<
   BaseSQLiteDatabase<"async", unknown>,
-  "insert" | "select" | "update"
+  "delete" | "insert" | "select" | "update"
 >;

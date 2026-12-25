@@ -193,3 +193,25 @@ describe("記事を並べる", () => {
     expect(await read(1)).toMatchObject({ bodyKind: "guide" });
   });
 });
+
+describe("記事を棚から外す", () => {
+  test("外した記事は、棚からも、1件ずつ取るときも無くなる。ほかの記事は残る", async () => {
+    await shelve(1, 2, 3);
+    expect(await actions.deleteArticle({ id: 2 })).toEqual({ ok: true });
+    expect(await shelf()).toEqual(["記事3", "記事1"]);
+    expect(await read(2)).toBeNull();
+  });
+
+  test("外した記事をもう一度並べると、読んでいない新しい記事になる", async () => {
+    await shelve(1);
+    await actions.markRead({ id: 1, read: true });
+    await actions.deleteArticle({ id: 1 });
+
+    expect(await actions.addArticle(article(1))).toEqual({
+      id: 2,
+      added: true,
+      updated: false,
+    });
+    expect(await read(2)).toMatchObject({ readAt: null });
+  });
+});

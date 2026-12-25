@@ -11,7 +11,7 @@
   /* 部屋の絵の上に置く補助の文字。絵の明るさに負けないように、一段明るい */
   --color-ink-on-room: #d8d2c6;
   --color-danger: #f0a49e;
-  /* まだ見ていないものの印。上に白い字を載せる */
+  /* まだ見ていないものの印と、元に戻せないことをするボタン。上に白い字を載せる */
   --color-accent: #b8472f;
 
   --font-body: system-ui, sans-serif;

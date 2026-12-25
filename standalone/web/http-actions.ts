@@ -8,6 +8,7 @@ export const httpActions: ScreenActions = {
   getLibrary: post("getLibrary", actions.getLibrary),
   getArticle: post("getArticle", actions.getArticle),
   markRead: post("markRead", actions.markRead),
+  deleteArticle: post("deleteArticle", actions.deleteArticle),
 };
 
 function post<Asked, Request, Response>(

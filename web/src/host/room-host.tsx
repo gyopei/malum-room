@@ -12,7 +12,12 @@ export interface RoomHost {
 /** 画面が使うアクション。ここに無いものは、画面の外からだけ呼ばれる。 */
 export type ScreenActions = Pick<
   RoomActions,
-  "getWeather" | "refreshWeather" | "getLibrary" | "getArticle" | "markRead"
+  | "getWeather"
+  | "refreshWeather"
+  | "getLibrary"
+  | "getArticle"
+  | "markRead"
+  | "deleteArticle"
 >;
 
 /** 部屋の中身。絵、名前、セリフ、口調、地名は、ここだけから入る。 */
@@ -67,6 +72,12 @@ export interface RoomWords {
     bodyLoading: string;
     /** 記事の本文を開けない */
     bodyUnavailable: string;
+    /** 記事を、読んでいないことに戻せない */
+    markUnreadFailed: string;
+    /** 記事を棚から外してよいかを聞く。「外す」と「やめる」のボタンが後ろに付く */
+    confirmRemoval: string;
+    /** 記事を棚から外せない */
+    removeFailed: string;
   };
 }
 

@@ -46,6 +46,10 @@ export function createRoomActions({ db, fetchWeather, now }: ServerHost) {
       await articles.setReadAt(id, read ? now() : null);
       return { ok: true };
     }),
+    deleteArticle: checked(actions.deleteArticle, async ({ id }) => {
+      await articles.remove(id);
+      return { ok: true };
+    }),
   } satisfies RoomActions;
 }
 

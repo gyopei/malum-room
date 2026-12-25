@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { LineIcon } from "../../components/LineIcon";
 
 interface Props {
   /** 戻るボタンの名前 */
@@ -18,15 +19,7 @@ export function ScrollPage({ back, onBack, children }: Props) {
             onClick={onBack}
             className="text-ink-dim hover:text-ink flex min-h-11 items-center gap-1 pr-3 text-sm transition-colors"
           >
-            <svg
-              viewBox="0 0 24 24"
-              className="size-5 fill-none stroke-current stroke-2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M15 5l-7 7 7 7" />
-            </svg>
+            <LineIcon path="M15 5l-7 7 7 7" />
             {back}
           </button>
         </div>

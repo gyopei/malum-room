@@ -6,6 +6,9 @@ import { ScrollPage } from "./ScrollPage";
 /** 図書館。棚から記事を選んで読む。 */
 export function LibraryPage({ onLeave }: { onLeave: () => void }) {
   const [openedId, setOpenedId] = useState<number | null>(null);
+  const returnToShelf = () => {
+    setOpenedId(null);
+  };
 
   // key を分けると別の画面として作り直されるので、前の画面で送った位置が残らない
   return openedId === null ? (
@@ -14,14 +17,8 @@ export function LibraryPage({ onLeave }: { onLeave: () => void }) {
       <Shelf onOpen={setOpenedId} />
     </ScrollPage>
   ) : (
-    <ScrollPage
-      key="article"
-      back="棚に戻る"
-      onBack={() => {
-        setOpenedId(null);
-      }}
-    >
-      <ArticleView id={openedId} />
+    <ScrollPage key="article" back="棚に戻る" onBack={returnToShelf}>
+      <ArticleView id={openedId} onDone={returnToShelf} />
     </ScrollPage>
   );
 }

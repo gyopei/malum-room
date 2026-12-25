@@ -29,6 +29,7 @@ export interface Articles {
   /** 同じ出典の記事を書き換えて、番号を返す。無ければ undefined。 */
   revise(sourceUrl: string, change: Partial<Row>): Promise<number | undefined>;
   setReadAt(id: number, readAt: Date | null): Promise<void>;
+  remove(id: number): Promise<void>;
 }
 
 /** 棚の記事。1つの出典につき1件だけ持つ。 */
@@ -74,6 +75,10 @@ export function articlesIn(db: Database): Articles {
 
     async setReadAt(id, readAt) {
       await db.update(articles).set({ readAt }).where(eq(articles.id, id));
+    },
+
+    async remove(id) {
+      await db.delete(articles).where(eq(articles.id, id));
     },
   };
 }

@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
+import { LineIcon } from "./LineIcon";
 
 interface Props {
   title: string;
@@ -31,14 +32,7 @@ export function Sheet({ title, onClose, children }: Props) {
             aria-label={`${title}を閉じる`}
             className="border-line hover:bg-surface-raised flex size-11 items-center justify-center rounded-full border transition-colors"
           >
-            <svg
-              viewBox="0 0 24 24"
-              className="size-5 fill-none stroke-current stroke-2"
-              strokeLinecap="round"
-              aria-hidden="true"
-            >
-              <path d="M6 6l12 12M18 6L6 18" />
-            </svg>
+            <LineIcon path="M6 6l12 12M18 6L6 18" />
           </button>
         </header>
         {children}
