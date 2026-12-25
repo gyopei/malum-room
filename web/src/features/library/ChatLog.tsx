@@ -60,7 +60,7 @@ function Recorded() {
       <img
         src={character.talking.noting}
         alt=""
-        className="border-line size-9 rounded-lg border object-cover"
+        className="border-line motion-safe:animate-picture size-9 rounded-lg border object-cover"
       />
       {words.chat.recorded}
     </p>
@@ -83,7 +83,7 @@ function Waiting({ message }: { message: string }) {
         <img
           src={character.talking.thinking}
           alt=""
-          className="border-line size-16 rounded-2xl border object-cover"
+          className="border-line motion-safe:animate-picture size-16 rounded-2xl border object-cover"
         />
         <p className="bg-surface-raised text-ink-dim rounded-2xl rounded-bl-sm px-3.5 py-2.5 motion-safe:animate-pulse">
           {words.chat.thinking}

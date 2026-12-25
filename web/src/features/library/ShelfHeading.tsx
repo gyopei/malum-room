@@ -29,7 +29,7 @@ export function ShelfHeading({ unread, read }: Props) {
       {unread > 0 ? (
         <img
           {...character.offering}
-          className="border-line size-28 shrink-0 rounded-2xl border object-cover"
+          className="border-line motion-safe:animate-picture size-28 shrink-0 rounded-2xl border object-cover"
         />
       ) : (
         <img
