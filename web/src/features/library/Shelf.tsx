@@ -1,4 +1,4 @@
-import type { Article } from "../../../../contract/library";
+import type { ComponentProps } from "react";
 import { useRoomHost } from "../../host/room-host";
 import { ArticleCard } from "./ArticleCard";
 import { CollectNews } from "./CollectNews";
@@ -26,7 +26,7 @@ export function Shelf({ onOpenArticle, onOpenProfile }: Props) {
   }
 
   const { unread, read, status } = data;
-  const cards = (articles: Article[]) =>
+  const cards = (articles: ComponentProps<typeof ArticleCard>["article"][]) =>
     articles.map((article) => (
       <li key={article.id}>
         <ArticleCard

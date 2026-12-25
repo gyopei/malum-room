@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import type { ArticleFeedback } from "../../contract/feedback";
 import type { Article } from "../../contract/library";
 import { ArticleCard } from "../src/features/library/ArticleCard";
 import { ArticleFacts } from "../src/features/library/ArticleFacts";
@@ -94,10 +95,10 @@ describe("記事に添えること", () => {
     );
   });
 
-  const card = (change: Partial<Article>) =>
+  const card = (change: Partial<Article & ArticleFeedback>) =>
     html(
       <ArticleCard
-        article={{ ...article, ...change }}
+        article={{ ...article, latestRating: null, feedback: [], ...change }}
         onOpen={() => undefined}
       />,
     );
@@ -106,6 +107,18 @@ describe("記事に添えること", () => {
     expect(card({ collectedAt: "2026-12-31T15:05:00.000Z" })).toContain(
       "<span>1/1 00:05 に並んだ</span>",
     );
+  });
+
+  test("棚では、反応があれば、その数を添える", () => {
+    const reaction = {
+      rating: null,
+      comment: "図がほしい",
+      inputMethod: "text" as const,
+      createdAt: "2026-12-24T13:00:00.000Z",
+    };
+    const feedback = [1, 2].map((id) => ({ id, ...reaction }));
+    expect(card({ feedback })).toContain("に並んだ · 反応 2件</span>");
+    expect(card({})).not.toContain("反応");
   });
 
   test("棚では、読んでいない記事にだけ印が付く", () => {

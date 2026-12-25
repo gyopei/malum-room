@@ -46,7 +46,8 @@ export const contents: RoomContents = {
       loading: "棚を開いています",
       unavailable: "棚を開けませんでした",
       empty: "棚はまだ空です",
-      emptyGuide: "「集めてくる」を押すと、関心に合いそうな記事を探してきます",
+      emptyGuide:
+        "「集めてくる」を押すと、関心に合いそうな記事を探してきます。感想を話すほど、選び方が好みに近づきます",
       allRead: "全部読みました",
       bodyLoading: "本文を開いています",
       bodyUnavailable: "本文を開けませんでした",
@@ -78,6 +79,12 @@ export const contents: RoomContents = {
       saving: "保存しています",
       saved: "保存しました。次に集めるときから使います",
       saveFailed: "保存できませんでした",
+    },
+    feedback: {
+      loading: "数えています",
+      unavailable: "反応の集計を開けませんでした",
+      empty:
+        "まだ記録はありません。右下のボタンから感想を話すと、ここに残ります",
     },
   },
 };

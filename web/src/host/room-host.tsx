@@ -22,6 +22,7 @@ export type ScreenActions = Pick<
   | "collectNews"
   | "getChat"
   | "sendChatMessage"
+  | "getFeedback"
 >;
 
 /** 部屋の中身。絵、名前、セリフ、口調、地名は、ここだけから入る。 */
@@ -37,7 +38,7 @@ export interface RoomContents {
       face: string;
       /** 返事を考えている */
       thinking: string;
-      /** 感想を書き留めている */
+      /** 反応を書き留めている */
       noting: string;
     };
     /** 開いたときに出ている一言 */
@@ -79,7 +80,7 @@ export interface RoomWords {
     unavailable: string;
     /** 棚に1冊も無い。棚のいちばん上に、大きく出る */
     empty: string;
-    /** 棚に1冊も無いときに、「集めてくる」を押せばよいと教える */
+    /** 棚に1冊も無いときに、「集めてくる」を押せばよいことと、感想を話すと選び方に生きることを教える */
     emptyGuide: string;
     /** 棚の記事を全部読んだ。棚のいちばん上に、大きく出る */
     allRead: string;
@@ -121,7 +122,7 @@ export interface RoomWords {
     placeholder: string;
     /** 返事を考えている */
     thinking: string;
-    /** 言われたことを、感想として記録した */
+    /** 言われたことを、反応として記録した */
     recorded: string;
     /** 返事をもらえない。書いたものは、欄に戻してある */
     failed: string;
@@ -136,6 +137,15 @@ export interface RoomWords {
     saved: string;
     /** 保存できない。書いたものは、欄に残っている */
     saveFailed: string;
+  };
+  /** 関心プロファイルの下の「反応の集計」 */
+  feedback: {
+    /** 集計が届くのを待っている */
+    loading: string;
+    /** 集計を開けない */
+    unavailable: string;
+    /** まだ1件も無い。感想を話すと残ることを教える */
+    empty: string;
   };
 }
 

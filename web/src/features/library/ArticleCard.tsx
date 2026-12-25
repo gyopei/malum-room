@@ -1,9 +1,10 @@
+import type { ArticleFeedback } from "../../../../contract/feedback";
 import type { Article } from "../../../../contract/library";
 import { japanTime } from "../../components/japan-time";
 import { ArticleFacts } from "./ArticleFacts";
 
 interface Props {
-  article: Article;
+  article: Article & ArticleFeedback;
   onOpen: () => void;
 }
 
@@ -26,6 +27,7 @@ export function ArticleCard({ article, onOpen }: Props) {
       </span>
       <span className="font-display text-ink-dim mt-3 block text-xs">
         {dateTime} に並んだ
+        {article.feedback.length > 0 && ` · 反応 ${article.feedback.length}件`}
       </span>
     </button>
   );
