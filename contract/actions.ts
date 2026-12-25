@@ -1,6 +1,8 @@
 import { z } from "zod";
 import {
   article,
+  collectedArticle,
+  collectStatus,
   fullArticle,
   newArticle,
   newProfile,
@@ -25,13 +27,14 @@ export const actions = {
 
   /**
    * 棚の記事を、本文を付けずに返す。読んでいないものが上で、どちらも新しく並んだ順。
-   * 関心プロファイルも一緒に返す。まだ書いていなければ null。
+   * 関心プロファイルと、記事を集める仕事の様子も一緒に返す。関心プロファイルは、まだ書いていなければ null。
    */
   getLibrary: {
     request: z.object({ limit: z.int().positive().max(200).default(100) }),
     response: z.object({
       articles: z.array(article),
       profile: profile.nullable(),
+      status: collectStatus,
     }),
   },
   /** 記事を1件、本文も付けて返す。無ければ null。 */
@@ -65,6 +68,21 @@ export const actions = {
   saveProfile: {
     request: newProfile,
     response: z.object({ profile }),
+  },
+
+  /** 関心に合う記事を集め始める。終わるのは待たない。今日の分がもう並んでいれば、始めずに `capped` を返す。 */
+  collectNews: {
+    request: z.object({}),
+    response: z.object({
+      started: z.boolean(),
+      capped: z.boolean(),
+      status: collectStatus,
+    }),
+  },
+  /** 集まった記事を棚に並べる。画面からは呼ばず、集めた側が呼ぶ。よいものから順に渡すと、今日の分に足りるまで並べる。 */
+  saveCollectedArticles: {
+    request: z.object({ articles: z.array(collectedArticle).max(6) }),
+    response: z.object({ added: z.number(), status: collectStatus }),
   },
 };
 

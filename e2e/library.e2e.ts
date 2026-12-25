@@ -226,7 +226,13 @@ test("棚や本文を待つ間も、開けなくても、そう伝えて、後�
 
 test("棚が空なら、そう伝える", async ({ page, room }) => {
   await page.route("**/actions/getLibrary", (route) =>
-    route.fulfill({ json: { articles: [], profile: null } }),
+    route.fulfill({
+      json: {
+        articles: [],
+        profile: null,
+        status: { running: false, error: null, asOf: null },
+      },
+    }),
   );
   await page.goto(room.url);
   await page.getByRole("button", { name: "図書館への入口" }).click();

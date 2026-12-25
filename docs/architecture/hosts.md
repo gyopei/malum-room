@@ -9,7 +9,7 @@
 | 種類 | 渡し方 |
 |---|---|
 | どの機能でも使う、サーバーの部品（DB、今の時刻） | [`ServerHost`](../../server/src/actions/room-actions.ts) に入れて、`createRoomActions` に渡す |
-| 機能が外に頼むこと（データを取ってくるなど） | 同じ `ServerHost` に、頼むことごとに関数を1つ入れる |
+| 機能が外に頼むこと（データを取ってくるなど） | 同じ `ServerHost` に、頼むことごとに1つ入れる。すぐに終わるものは関数にする。終わるのを待たずに任せるものは、始める、終える、様子を聞く、の3つをまとめて入れる |
 | 画面からアクションを呼ぶ方法 | [`RoomHost`](../../web/src/host/room-host.tsx) の `actions` に入れて、`App` に渡す |
 | 部屋の中身（住むキャラクター、部屋の絵、その部屋だけの言葉） | 同じ `RoomHost` の `contents` に入れる |
 | 見た目（色、書体、余白） | [`theme.css`](../../web/src/app/theme.css) にある CSS の変数を、`:root` で上書きする |

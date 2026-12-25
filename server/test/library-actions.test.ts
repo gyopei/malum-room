@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import { type ActionRequest, InvalidRequest } from "../../contract/actions";
 import { createRoomActions } from "../src/actions/room-actions";
-import { openDatabase } from "./room";
+import { hostWith, openDatabase } from "./room";
 
 const start = new Date("2026-12-24T21:00:00+09:00");
 const startsAt = "2026-12-24T12:00:00.000Z";
@@ -12,11 +12,8 @@ let actions: ReturnType<typeof createRoomActions>;
 
 beforeEach(async () => {
   now = start;
-  actions = createRoomActions({
-    db: await openDatabase(),
-    now: () => now,
-    fetchWeather: () => Promise.reject(new Error("天気は使わない")),
-  });
+  const db = await openDatabase();
+  actions = createRoomActions(hostWith({ db, now: () => now }));
 });
 
 /** 要るものだけを入れた記事。番号が同じなら、出典も同じ。 */

@@ -3,6 +3,7 @@ import { drizzle, type LibSQLDatabase } from "drizzle-orm/libsql";
 import { migrate } from "drizzle-orm/libsql/migrator";
 import { fileURLToPath } from "node:url";
 import type { WeatherReport } from "../../contract/weather";
+import type { ServerHost } from "../src/actions/room-actions";
 
 /** 表だけがある、空の DB。`url` を渡すと、同じ DB をもう一度開ける。 */
 export async function openDatabase(url = ":memory:"): Promise<LibSQLDatabase> {
@@ -11,6 +12,23 @@ export async function openDatabase(url = ":memory:"): Promise<LibSQLDatabase> {
     migrationsFolder: fileURLToPath(new URL("../migrations", import.meta.url)),
   });
   return db;
+}
+
+type Needed = Pick<ServerHost, "db" | "now">;
+
+/** 渡さなかった頼みごとを埋める。確かめることに関係のないものを、テストごとに用意しなくて済む。 */
+export function hostWith(given: Needed & Partial<ServerHost>): ServerHost {
+  const nobody = () => Promise.reject(new Error("このテストでは頼めない"));
+  const idle = { running: false, error: null, asOf: null };
+  return {
+    fetchWeather: nobody,
+    collector: {
+      status: () => Promise.resolve(idle),
+      start: nobody,
+      finish: nobody,
+    },
+    ...given,
+  };
 }
 
 /** 2026年12月24日21時（日本時間）に取った、全部の値がある天気。 */

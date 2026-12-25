@@ -5,27 +5,42 @@ import {
   type RoomActions,
 } from "../../../contract/actions";
 import type { Database } from "../db/database";
+import type {
+  CollectRequest,
+  NewsCollector,
+} from "../modules/library/domain/news-collector";
 import { articlesIn } from "../modules/library/repositories/articles";
 import { profileIn } from "../modules/library/repositories/profile";
 import { addArticle } from "../modules/library/transaction-scripts/add-article";
+import {
+  collectNews,
+  saveCollectedArticles,
+} from "../modules/library/transaction-scripts/collect-news";
 import type { WeatherSource } from "../modules/weather/domain/weather-source";
 import { weatherCacheIn } from "../modules/weather/repositories/weather-cache";
 import { getWeather } from "../modules/weather/transaction-scripts/get-weather";
 
-export type { WeatherSource };
+export type { CollectRequest, NewsCollector, WeatherSource };
 
 /** サーバーが、動かす場所から受け取るもの。 */
 export interface ServerHost {
   db: Database;
   fetchWeather: WeatherSource;
+  collector: NewsCollector;
   now: () => Date;
 }
 
 /** アクションを作る。要求と返事は、動くときにも契約で確かめる。 */
-export function createRoomActions({ db, fetchWeather, now }: ServerHost) {
-  const weather = { cache: weatherCacheIn(db), fetchWeather, now };
+export function createRoomActions(host: ServerHost) {
+  const { db, collector, now } = host;
+  const weather = {
+    cache: weatherCacheIn(db),
+    fetchWeather: host.fetchWeather,
+    now,
+  };
   const articles = articlesIn(db);
   const profile = profileIn(db);
+  const collecting = { articles, profile, collector, now };
 
   return {
     getWeather: checked(actions.getWeather, async () => ({
@@ -38,6 +53,7 @@ export function createRoomActions({ db, fetchWeather, now }: ServerHost) {
     getLibrary: checked(actions.getLibrary, async ({ limit }) => ({
       articles: await articles.list(limit),
       profile: await profile.read(),
+      status: await collector.status(),
     })),
     getArticle: checked(actions.getArticle, async ({ id }) => ({
       article: await articles.find(id),
@@ -56,6 +72,11 @@ export function createRoomActions({ db, fetchWeather, now }: ServerHost) {
     saveProfile: checked(actions.saveProfile, async (given) => ({
       profile: await profile.save(given, now()),
     })),
+    collectNews: checked(actions.collectNews, () => collectNews(collecting)),
+    saveCollectedArticles: checked(
+      actions.saveCollectedArticles,
+      ({ articles }) => saveCollectedArticles(collecting, articles),
+    ),
   } satisfies RoomActions;
 }
 

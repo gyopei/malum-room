@@ -8,6 +8,7 @@ import { createRoomActions } from "../../server/src/actions/room-actions";
 import page from "../web/index.html";
 import { answer } from "./answer";
 import { fillShelf } from "./sample-articles";
+import { sampleCollector } from "./sample-collector";
 import { sampleWeather } from "./sample-weather";
 
 const repository = path.resolve(import.meta.dir, "../..");
@@ -22,10 +23,14 @@ const db = drizzle(
 await migrate(db, {
   migrationsFolder: path.join(repository, "server/migrations"),
 });
-const actions = createRoomActions({
+const actions: ReturnType<typeof createRoomActions> = createRoomActions({
   db,
   now,
   fetchWeather: sampleWeather(now),
+  collector: sampleCollector(
+    (articles) => actions.saveCollectedArticles({ articles }),
+    now,
+  ),
 });
 await fillShelf(actions);
 
