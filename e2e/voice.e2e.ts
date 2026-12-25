@@ -141,6 +141,7 @@ test("聞いている途中で、手で直すか、送るか、会話を閉じ�
 
   await start.click();
   await microphone.hear("です");
+  await expect(message).toHaveValue("海の話が好き です");
   await message.press("Enter");
   await microphone.hear("ですよね");
   await expect(log).toContainText("自分: 海の話が好き です");
