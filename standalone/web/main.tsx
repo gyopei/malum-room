@@ -8,9 +8,20 @@ import { httpActions } from "./http-actions";
 const root = document.getElementById("root");
 if (!root) throw new Error("index.html に #root が無い");
 
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      // 画面を行き来するたびには取り直さない
+      staleTime: 30 * 1000,
+      // 相手は同じ端末にいるので、つながらなければ待たせずに伝える。もう一度試すボタンは画面にある
+      retry: false,
+    },
+  },
+});
+
 createRoot(root).render(
   <StrictMode>
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={queryClient}>
       <App host={{ actions: httpActions, contents }} />
     </QueryClientProvider>
   </StrictMode>,

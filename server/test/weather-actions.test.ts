@@ -12,10 +12,10 @@ import type { LibSQLDatabase } from "drizzle-orm/libsql";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { InvalidRequest } from "../../contract/actions";
 import type { WeatherReport } from "../../contract/weather";
 import {
   createRoomActions,
-  InvalidRequest,
   type WeatherSource,
 } from "../src/actions/room-actions";
 import type { Database } from "../src/db/database";

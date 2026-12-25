@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { japanTime } from "../../components/japan-time";
 import { Sheet } from "../../components/Sheet";
+import { LibrarySign } from "../../features/library/LibrarySign";
 import { useWeather } from "../../features/weather/use-weather";
 import { WeatherPanel } from "../../features/weather/WeatherPanel";
 import { WeatherSummary } from "../../features/weather/WeatherSummary";
@@ -8,8 +9,8 @@ import { useRoomHost } from "../../host/room-host";
 import { Character } from "./Character";
 import { Clock } from "./Clock";
 
-/** お部屋。時計と天気の下に、キャラクターがいる。 */
-export function HomePage() {
+/** お部屋。時計と天気の下に、ほかの場所への看板と、キャラクターがいる。 */
+export function HomePage({ onEnterLibrary }: { onEnterLibrary: () => void }) {
   const { character, backdrop } = useRoomHost().contents;
   const { weather } = useWeather();
   const [line, setLine] = useState(character.greeting);
@@ -31,7 +32,7 @@ export function HomePage() {
   };
 
   return (
-    <main className="relative mx-auto flex h-[calc(100dvh-var(--room-inset-top)-var(--room-inset-bottom))] max-w-[600px] flex-col overflow-hidden">
+    <main className="relative mx-auto flex h-full max-w-[600px] flex-col overflow-hidden">
       <h1 className="sr-only">{character.name}のお部屋</h1>
       <img
         src={backdrop}
@@ -48,6 +49,9 @@ export function HomePage() {
       </header>
       <div className="[container-type:size] relative flex flex-1 items-end justify-center px-4">
         <Character line={line} pokes={pokes} onPoke={poke} />
+        <nav aria-label="ほかの場所" className="absolute top-5 left-4">
+          <LibrarySign onEnter={onEnterLibrary} />
+        </nav>
       </div>
 
       {showsWeather && (

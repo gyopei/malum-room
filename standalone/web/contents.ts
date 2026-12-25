@@ -1,5 +1,6 @@
 import type { WeatherKind } from "../../contract/weather";
 import type { RoomContents } from "../../web/src/host/room-host";
+import characterOffering from "./pictures/character-offering.svg";
 import character from "./pictures/character.svg";
 import room from "./pictures/room.svg";
 
@@ -10,6 +11,10 @@ export const contents: RoomContents = {
     picture: {
       src: character,
       alt: "首から札を下げた、白くて丸い生きもの",
+    },
+    offering: {
+      src: characterOffering,
+      alt: "開いた本を差し出す、白くて丸い生きもの",
     },
     greeting: "いらっしゃい",
     linesFor: ({ hour, weather }) => [
@@ -28,6 +33,14 @@ export const contents: RoomContents = {
       refreshing: "見ています",
       refreshFailed: "取れませんでした。少し待ってから、もう一度押してください",
       stale: "取り直せなかったので、前の天気です",
+    },
+    library: {
+      loading: "棚を開いています",
+      unavailable: "棚を開けませんでした",
+      empty: "棚はまだ空です",
+      allRead: "全部読みました",
+      bodyLoading: "本文を開いています",
+      bodyUnavailable: "本文を開けませんでした",
     },
   },
 };
