@@ -75,12 +75,13 @@ test("本文の無い記事は、要約と出典だけを出す", async ({ page,
   );
 });
 
-test("長い記事を下まで読んでも戻るボタンが見えていて、戻った棚は上から始まる", async ({
+test("長い記事を下まで読んでも、戻るボタンが切り欠きの下に見えていて、戻った棚は上から始まる", async ({
   page,
   room,
 }) => {
   await page.setViewportSize({ width: 390, height: 500 });
   await page.goto(room.url);
+  await page.addStyleTag({ content: ":root { --room-safe-top: 30px }" });
   await page.getByRole("button", { name: "図書館への入口" }).click();
   await page.getByRole("button", { name: /灯台の光/ }).click();
   await expect(page.getByText("英語記事の詳訳ダイジェスト")).toBeVisible();
@@ -89,6 +90,7 @@ test("長い記事を下まで読んでも戻るボタンが見えていて、�
 
   const back = page.getByRole("button", { name: "棚に戻る" });
   await expect(back).toBeInViewport({ ratio: 1 });
+  expect((await back.boundingBox())?.y).toBeGreaterThanOrEqual(30);
   await back.click();
   await expect(page.getByText("未読 2冊")).toBeInViewport({ ratio: 1 });
 });
