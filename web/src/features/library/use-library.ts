@@ -1,6 +1,13 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from "@tanstack/react-query";
 import type { ActionResponse } from "../../../../contract/actions";
 import { useRoomHost } from "../../host/room-host";
+
+type Library = ActionResponse<"getLibrary">;
 
 const queryKey = ["library"];
 
@@ -10,10 +17,10 @@ export function useShelf() {
   return useQuery({
     queryKey,
     queryFn: () => actions.getLibrary({}),
-    select: ({ articles, profile }) => ({
+    select: ({ articles, ...rest }) => ({
+      ...rest,
       unread: articles.filter(({ readAt }) => readAt === null),
       read: articles.filter(({ readAt }) => readAt !== null),
-      profile,
     }),
   });
 }
@@ -27,7 +34,7 @@ export function useArticle(id: number) {
     queryFn: () => actions.getArticle({ id }),
     initialData: () => {
       const article = queryClient
-        .getQueryData<ActionResponse<"getLibrary">>(queryKey)
+        .getQueryData<Library>(queryKey)
         ?.articles.find((article) => article.id === id);
       return article && { article: { ...article, body: null } };
     },
@@ -53,14 +60,9 @@ export function useRemoveArticle() {
   return useMutation({
     mutationFn: actions.deleteArticle,
     onSuccess: (_, { id }) => {
-      queryClient.setQueryData<ActionResponse<"getLibrary">>(
-        queryKey,
-        (shelf) =>
-          shelf && {
-            ...shelf,
-            articles: shelf.articles.filter((article) => article.id !== id),
-          },
-      );
+      changeShelf(queryClient, ({ articles }) => ({
+        articles: articles.filter((article) => article.id !== id),
+      }));
       return queryClient.invalidateQueries({ queryKey, exact: true });
     },
   });
@@ -73,10 +75,18 @@ export function useSaveProfile() {
   return useMutation({
     mutationFn: actions.saveProfile,
     onSuccess: ({ profile }) => {
-      queryClient.setQueryData<ActionResponse<"getLibrary">>(
-        queryKey,
-        (shelf) => shelf && { ...shelf, profile },
-      );
+      changeShelf(queryClient, () => ({ profile }));
     },
   });
+}
+
+/** 手元の棚を書き換える。 */
+function changeShelf(
+  queryClient: QueryClient,
+  change: (shelf: Library) => Partial<Library>,
+): void {
+  queryClient.setQueryData<Library>(
+    queryKey,
+    (shelf) => shelf && { ...shelf, ...change(shelf) },
+  );
 }
