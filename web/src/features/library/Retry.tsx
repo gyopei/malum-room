@@ -1,4 +1,4 @@
-import { QuietButton } from "./QuietButton";
+import { QuietButton } from "../../components/QuietButton";
 
 interface Props {
   message: string;

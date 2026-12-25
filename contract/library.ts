@@ -1,10 +1,8 @@
 import { z } from "zod";
+import { webUrl } from "./web-url";
 
 /** 本文の種類。digest は英語の記事を詳しく訳したもの、guide は日本語の記事の短い案内。 */
 export const bodyKind = z.enum(["digest", "guide"]);
-
-/** 出典の URL。画面でリンクにするので、開くと何かが動く形（javascript: など）は受け取らない。 */
-const sourceUrl = z.url({ protocol: /^https?$/ }).max(2000);
 
 /** 棚に並んでいる記事。 */
 export const article = z.object({
@@ -17,7 +15,7 @@ export const article = z.object({
   whyItMatters: z.string(),
   category: z.string(),
   sourceName: z.string(),
-  sourceUrl,
+  sourceUrl: webUrl,
   /** 出典に書いてあった日付。書き方は出典のまま */
   publishedAt: z.string().nullable(),
   /** collect は集めてきたもの、manual は持ち込まれたもの */
@@ -40,7 +38,7 @@ export const newArticle = z.object({
   whyItMatters: z.string().trim().max(1000).default(""),
   category: z.string().trim().min(1).max(50).default("その他"),
   sourceName: z.string().trim().max(200).default(""),
-  sourceUrl,
+  sourceUrl: webUrl,
   publishedAt: z.string().trim().max(50).nullable().default(null),
 });
 
