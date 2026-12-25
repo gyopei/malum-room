@@ -5,9 +5,15 @@ import type { WeatherKind } from "../../../contract/weather";
 /** 画面が、動かす場所から受け取るもの。 */
 export interface RoomHost {
   /** アクションの呼び方。運び方は、動かす場所ごとに違う */
-  actions: RoomActions;
+  actions: ScreenActions;
   contents: RoomContents;
 }
+
+/** 画面が使うアクション。ここに無いものは、画面の外からだけ呼ばれる。 */
+export type ScreenActions = Pick<
+  RoomActions,
+  "getWeather" | "refreshWeather" | "getLibrary" | "getArticle" | "markRead"
+>;
 
 /** 部屋の中身。絵、名前、セリフ、口調、地名は、ここだけから入る。 */
 export interface RoomContents {
