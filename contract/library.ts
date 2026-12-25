@@ -27,7 +27,7 @@ export const article = z.object({
   readAt: z.iso.datetime().nullable(),
 });
 
-/** 本文も付けた記事。空行で段落を分け、`## ` で見出し、`- ` で箇条書き、`**` で強調にする。 */
+/** 本文も付けた記事。空行で段落を分ける。`## ` で始まる行は見出し、`- ` で始まる行は箇条書き、`**` で囲むと強調になる。 */
 export const fullArticle = article.extend({ body: z.string().nullable() });
 
 /** 棚に並べる記事。 */
