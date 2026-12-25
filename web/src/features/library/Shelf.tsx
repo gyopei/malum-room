@@ -1,4 +1,6 @@
+import { useState } from "react";
 import type { Article } from "../../../../contract/library";
+import { japanTime } from "../../components/japan-time";
 import { LineIcon } from "../../components/LineIcon";
 import { useRoomHost } from "../../host/room-host";
 import { ArticleCard } from "./ArticleCard";
@@ -52,6 +54,7 @@ function ShelvedArticles({
   onOpenProfile,
 }: ShelvedProps) {
   const { character, words } = useRoomHost().contents;
+  const [openedAt] = useState(() => new Date());
   const cards = (articles: Article[]) =>
     articles.map((article) => (
       <li key={article.id}>
@@ -67,13 +70,16 @@ function ShelvedArticles({
   return (
     <>
       <div className="flex items-end justify-between gap-4 pt-3">
-        <p className="font-display text-3xl">
-          {unread.length > 0
-            ? `未読 ${unread.length}冊`
-            : read.length > 0
-              ? words.library.allRead
-              : words.library.empty}
-        </p>
+        <div className="font-display">
+          <p className="text-ink-dim text-sm">{japanTime(openedAt).day}</p>
+          <p className="mt-1 text-3xl">
+            {unread.length > 0
+              ? `未読 ${unread.length}冊`
+              : read.length > 0
+                ? words.library.allRead
+                : words.library.empty}
+          </p>
+        </div>
         {unread.length > 0 ? (
           <img
             {...character.offering}

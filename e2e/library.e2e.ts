@@ -4,9 +4,11 @@ test("看板から図書館に入り、棚の記事を開いて読める。読�
   page,
   room,
 }) => {
+  await page.clock.setFixedTime("2026-12-24T21:05:09+09:00");
   await page.goto(room.url);
   await page.getByRole("button", { name: "図書館への入口（未読3件）" }).click();
   await expect(page.getByText("未読 3冊")).toBeVisible();
+  await expect(page.getByText("12月24日（木）")).toBeVisible();
   await expect(page.getByRole("img")).toHaveAccessibleName(
     "開いた本を差し出す、白くて丸い生きもの",
   );
