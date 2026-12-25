@@ -15,6 +15,13 @@
       "when": 1798174800000,
       "tag": "0001_library_articles",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1798182000000,
+      "tag": "0002_library_profile",
+      "breakpoints": true
     }
   ]
 }

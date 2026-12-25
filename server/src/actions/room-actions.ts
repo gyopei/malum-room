@@ -6,6 +6,7 @@ import {
 } from "../../../contract/actions";
 import type { Database } from "../db/database";
 import { articlesIn } from "../modules/library/repositories/articles";
+import { profileIn } from "../modules/library/repositories/profile";
 import { addArticle } from "../modules/library/transaction-scripts/add-article";
 import type { WeatherSource } from "../modules/weather/domain/weather-source";
 import { weatherCacheIn } from "../modules/weather/repositories/weather-cache";
@@ -24,6 +25,7 @@ export interface ServerHost {
 export function createRoomActions({ db, fetchWeather, now }: ServerHost) {
   const weather = { cache: weatherCacheIn(db), fetchWeather, now };
   const articles = articlesIn(db);
+  const profile = profileIn(db);
 
   return {
     getWeather: checked(actions.getWeather, async () => ({
@@ -35,6 +37,7 @@ export function createRoomActions({ db, fetchWeather, now }: ServerHost) {
 
     getLibrary: checked(actions.getLibrary, async ({ limit }) => ({
       articles: await articles.list(limit),
+      profile: await profile.read(),
     })),
     getArticle: checked(actions.getArticle, async ({ id }) => ({
       article: await articles.find(id),
@@ -50,6 +53,9 @@ export function createRoomActions({ db, fetchWeather, now }: ServerHost) {
       await articles.remove(id);
       return { ok: true };
     }),
+    saveProfile: checked(actions.saveProfile, async (given) => ({
+      profile: await profile.save(given, now()),
+    })),
   } satisfies RoomActions;
 }
 

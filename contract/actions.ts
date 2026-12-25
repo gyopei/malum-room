@@ -1,5 +1,11 @@
 import { z } from "zod";
-import { article, fullArticle, newArticle } from "./library";
+import {
+  article,
+  fullArticle,
+  newArticle,
+  newProfile,
+  profile,
+} from "./library";
 import { weather } from "./weather";
 
 const articleId = z.int().positive();
@@ -17,10 +23,16 @@ export const actions = {
     response: z.object({ weather: weather.nullable() }),
   },
 
-  /** 棚の記事を、本文を付けずに返す。読んでいないものが上で、どちらも新しく並んだ順。 */
+  /**
+   * 棚の記事を、本文を付けずに返す。読んでいないものが上で、どちらも新しく並んだ順。
+   * 関心プロファイルも一緒に返す。まだ書いていなければ null。
+   */
   getLibrary: {
     request: z.object({ limit: z.int().positive().max(200).default(100) }),
-    response: z.object({ articles: z.array(article) }),
+    response: z.object({
+      articles: z.array(article),
+      profile: profile.nullable(),
+    }),
   },
   /** 記事を1件、本文も付けて返す。無ければ null。 */
   getArticle: {
@@ -48,6 +60,11 @@ export const actions = {
   deleteArticle: {
     request: z.object({ id: articleId }),
     response: z.object({ ok: z.boolean() }),
+  },
+  /** 関心プロファイルを書き換える。次に記事を集めるときから使われる。 */
+  saveProfile: {
+    request: newProfile,
+    response: z.object({ profile }),
   },
 };
 

@@ -56,6 +56,7 @@ export function useRemoveArticle() {
         queryKey,
         (shelf) =>
           shelf && {
+            ...shelf,
             articles: shelf.articles.filter((article) => article.id !== id),
           },
       );

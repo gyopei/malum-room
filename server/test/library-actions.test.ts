@@ -96,7 +96,7 @@ describe("棚", () => {
       collectedAt: startsAt,
       readAt: "2026-12-24T12:01:00.000Z",
     };
-    expect(await actions.getLibrary({})).toEqual({ articles: [listed] });
+    expect((await actions.getLibrary({})).articles).toEqual([listed]);
     expect(await read(1)).toEqual({ ...listed, body: longBody });
     expect(await read(9)).toBeNull();
   });
@@ -213,5 +213,40 @@ describe("記事を棚から外す", () => {
       updated: false,
     });
     expect(await read(2)).toMatchObject({ readAt: null });
+  });
+});
+
+describe("関心プロファイル", () => {
+  const savedProfile = async () => (await actions.getLibrary({})).profile;
+
+  test("書くまでは無い。保存すると、棚と一緒に返る", async () => {
+    expect(await savedProfile()).toBeNull();
+
+    const profile = { interests: "空と海の話", avoid: "怖い話" };
+    const saved = { ...profile, updatedAt: startsAt };
+    expect(await actions.saveProfile(profile)).toEqual({ profile: saved });
+    expect(await savedProfile()).toEqual(saved);
+  });
+
+  test("書き直すと、前のものと入れ替わる。前後の空白は残さない", async () => {
+    await actions.saveProfile({ interests: "空と海の話" });
+    expect(await savedProfile()).toMatchObject({ avoid: "" });
+
+    wait();
+    await actions.saveProfile({ interests: " 星の話\n", avoid: " 怖い話 " });
+    expect(await savedProfile()).toEqual({
+      interests: "星の話",
+      avoid: "怖い話",
+      updatedAt: "2026-12-24T12:01:00.000Z",
+    });
+  });
+
+  test("集めるものが空なら断り、前のものを残す", async () => {
+    await actions.saveProfile({ interests: "空と海の話" });
+    const answer: unknown = await actions
+      .saveProfile({ interests: " \n " })
+      .catch((error: unknown) => error);
+    expect(answer).toBeInstanceOf(InvalidRequest);
+    expect(await savedProfile()).toMatchObject({ interests: "空と海の話" });
   });
 });
