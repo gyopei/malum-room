@@ -69,7 +69,7 @@ flowchart LR
 |---|---|
 | 色、書体の指定、動き | `web/src/app/theme.css` |
 | アイコン | 使う機能のフォルダ。2つ以上の機能で使うものは `web/src/components` |
-| キャラクターと部屋の絵、名前、セリフ、地名 | このコードには置かない。[動かす場所](hosts.md) が渡す。見本は `standalone/web` |
+| キャラクターと部屋の絵、名前、セリフ、使う人に話しかける文、地名 | このコードには置かない。[動かす場所](hosts.md) が渡す。見本は `standalone/web` |
 | DBの変更（SQL） | `server/migrations/` |
 
 ## 機能を足すとき
@@ -77,4 +77,4 @@ flowchart LR
 1. `contract/` に、アクションの名前と、要求と返事の形を書く
 2. `server/src/modules/<機能>/` を作り、`server/src/actions` に並べる
 3. `web/src/features/<機能>/` を作り、使う画面に置く
-4. 外から取ってくるものがあれば、`domain` に型を書き、`standalone` に見本を置く
+4. 外から取ってくるものがあれば `domain` に、使う人に話しかける文があれば `web/src/host` に型を書き、`standalone` に見本を置く

@@ -117,30 +117,62 @@ test("天気を押すと詳しい表示が開き、取り直せる。立ち上�
   await expect(page.getByRole("button", { name: "見本町 雨" })).toBeVisible();
 });
 
-test("天気が取れなくてもお部屋は開き、後からもう一度見られる", async ({
+test("取り直せなかったら、前の天気を出したまま、そう伝える", async ({
   page,
   room,
 }) => {
-  await page.route("**/actions/*", (route) =>
-    route.fulfill({ json: { weather: null } }),
-  );
   await page.goto(room.url);
-  await expect(page.getByRole("status")).toHaveText("いらっしゃい");
-  await page.getByRole("button", { name: "天気を取れませんでした" }).click();
+  await page.getByRole("button", { name: "見本町 晴れ" }).click();
+  await page.route("**/actions/refreshWeather", async (route) => {
+    const before = await route.fetch({ url: `${room.url}actions/getWeather` });
+    const { weather } = (await before.json()) as { weather: object };
+    await route.fulfill({ json: { weather: { ...weather, stale: true } } });
+  });
 
   const panel = page.getByRole("dialog", { name: "天気" });
-  const again = panel.getByRole("button", { name: "もう一度見る" });
-  await again.click();
-  await expect(panel.getByRole("alert")).toContainText("取れませんでした");
+  await panel.getByRole("button", { name: "取り直す" }).click();
+  await expect(panel).toContainText("時点。取り直せなかったので、前の天気です");
+  await expect(panel.getByRole("alert")).toHaveText(
+    "取れませんでした。少し待ってから、もう一度押してください",
+  );
+});
 
-  await page.unrouteAll();
-  await again.click();
-  await expect(panel).toContainText("見本町 晴れ");
-  await expect(panel.getByRole("alert")).toBeHidden();
+test("天気を待つ間も、取れなくても、お部屋は開いていて、後からもう一度見られる", async ({
+  page,
+  room,
+}) => {
+  let answer = Promise.withResolvers<void>();
+  await page.route("**/actions/*", async (route) => {
+    await answer.promise;
+    await route.fulfill({ json: { weather: null } });
+  });
 
+  await page.goto(room.url);
+  await expect(page.getByRole("status")).toHaveText("いらっしゃい");
+  await page.getByRole("button", { name: "見本町の天気を見ています" }).click();
+  const panel = page.getByRole("dialog", { name: "天気" });
+  await expect(panel).toContainText("見本町の天気を見ています");
+  answer.resolve();
+  await expect(panel).toContainText("天気を取れませんでした");
   // パネルの外の、暗くなっているところを押す
   await page.mouse.click(10, 10);
   await expect(panel).toBeHidden();
+
+  answer = Promise.withResolvers();
+  await page.getByRole("button", { name: "天気を取れませんでした" }).click();
+  await panel.getByRole("button", { name: "もう一度見る" }).click();
+  await expect(
+    panel.getByRole("button", { name: "見ています" }),
+  ).toBeDisabled();
+  answer.resolve();
+  await expect(panel.getByRole("alert")).toHaveText(
+    "取れませんでした。少し待ってから、もう一度押してください",
+  );
+
+  await page.unrouteAll();
+  await panel.getByRole("button", { name: "もう一度見る" }).click();
+  await expect(panel).toContainText("見本町 晴れ");
+  await expect(panel.getByRole("alert")).toBeHidden();
 });
 
 test("アクションの口はこの端末にだけ開き、知らない名前と、ほかのサイトから送れる形を断る", async ({

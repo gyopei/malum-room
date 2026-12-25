@@ -19,6 +19,9 @@ const forbidGlobals = (names, message) => ({
 const givenValuesOnly =
   "決まりは、渡された値だけで決める。今の時刻、乱数、外から取ったものは引数で受け取る";
 
+// 口調の全部は見分けられないので、いちばん混ざりやすい「です・ます」だけを見る
+const spoken = "/です|でした|ます|ました|ません|ましょう|ください/";
+
 export default defineConfig(
   js.configs.recommended,
   tseslint.configs.recommendedTypeChecked,
@@ -70,10 +73,20 @@ export default defineConfig(
   },
   {
     files: ["web/src/**"],
-    rules: forbidGlobals(
-      ["fetch", "XMLHttpRequest", "WebSocket", "EventSource"],
-      "通信のしかたは動かす場所ごとに違う。web/src/host で受け取った口を使う",
-    ),
+    rules: {
+      ...forbidGlobals(
+        ["fetch", "XMLHttpRequest", "WebSocket", "EventSource"],
+        "通信のしかたは動かす場所ごとに違う。web/src/host で受け取った口を使う",
+      ),
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: `Literal[value=${spoken}], TemplateElement[value.raw=${spoken}], JSXText[value=${spoken}]`,
+          message:
+            "使う人に話しかける文は、部屋の口調で変わる。web/src/host の RoomWords に足して、動かす場所から受け取る",
+        },
+      ],
+    },
   },
   {
     files: ["e2e/**"],

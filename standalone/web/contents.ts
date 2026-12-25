@@ -21,6 +21,15 @@ export const contents: RoomContents = {
   },
   backdrop: room,
   placeName: "見本町",
+  words: {
+    weather: {
+      loading: (placeName) => `${placeName}の天気を見ています`,
+      unavailable: "天気を取れませんでした",
+      refreshing: "見ています",
+      refreshFailed: "取れませんでした。少し待ってから、もう一度押してください",
+      stale: "取り直せなかったので、前の天気です",
+    },
+  },
 };
 
 const linesAbout: Record<WeatherKind, string[]> = {
