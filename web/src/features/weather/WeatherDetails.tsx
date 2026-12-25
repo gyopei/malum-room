@@ -5,9 +5,11 @@ import { WeatherIcon } from "./WeatherIcon";
 interface Props {
   placeName: string;
   weather: Weather;
+  /** 前の天気を出しているときに添える文 */
+  staleNote: string;
 }
 
-export function WeatherDetails({ placeName, weather }: Props) {
+export function WeatherDetails({ placeName, weather, staleNote }: Props) {
   const facts = [
     ["体感", degrees(weather.feelsLike)],
     ["最高", degrees(weather.high)],
@@ -34,7 +36,7 @@ export function WeatherDetails({ placeName, weather }: Props) {
           </p>
           <p className="text-ink-dim mt-1 text-sm">
             {time(weather.fetchedAt)} 時点
-            {weather.stale && "。取り直せなかったので、前の天気です"}
+            {weather.stale && `。${staleNote}`}
           </p>
         </div>
       </div>

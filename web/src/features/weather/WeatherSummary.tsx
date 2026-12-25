@@ -4,7 +4,7 @@ import { WeatherIcon } from "./WeatherIcon";
 
 /** 部屋の絵の上に出す、1行の天気。押すと詳しい表示を開く。 */
 export function WeatherSummary({ onOpen }: { onOpen: () => void }) {
-  const { placeName } = useRoomHost().contents;
+  const { placeName, words } = useRoomHost().contents;
   const { weather, isPending } = useWeather();
 
   return (
@@ -32,8 +32,8 @@ export function WeatherSummary({ onOpen }: { onOpen: () => void }) {
       ) : (
         <span className="text-ink-on-room">
           {isPending
-            ? `${placeName}の天気を見ています`
-            : "天気を取れませんでした"}
+            ? words.weather.loading(placeName)
+            : words.weather.unavailable}
         </span>
       )}
     </button>

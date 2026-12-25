@@ -9,7 +9,7 @@ export interface RoomHost {
   contents: RoomContents;
 }
 
-/** 部屋の中身。絵、名前、セリフ、地名は、ここだけから入る。 */
+/** 部屋の中身。絵、名前、セリフ、口調、地名は、ここだけから入る。 */
 export interface RoomContents {
   character: {
     name: string;
@@ -23,6 +23,23 @@ export interface RoomContents {
   backdrop: string;
   /** 天気に添える地名 */
   placeName: string;
+  words: RoomWords;
+}
+
+/** 使う人に話しかける文。ボタンや項目の名前は、どの部屋でも同じなので入れない。 */
+export interface RoomWords {
+  weather: {
+    /** 天気が届くのを待っている */
+    loading: (placeName: string) => string;
+    /** 天気が分からない */
+    unavailable: string;
+    /** 取り直しを待っている。ボタンの中に出る */
+    refreshing: string;
+    /** 取り直したが、取れなかった */
+    refreshFailed: string;
+    /** 取り直せず、前の天気を出している。取った時刻の後ろに付く */
+    stale: string;
+  };
 }
 
 /** セリフを選ぶときの、部屋の様子。 */

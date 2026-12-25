@@ -26,7 +26,11 @@ const full: Weather = {
 /** 画面に出る文字を、区切りごとに `|` でつないだもの。 */
 function text(change: Partial<Weather> = {}): string {
   const html = renderToStaticMarkup(
-    <WeatherDetails placeName="見本町" weather={{ ...full, ...change }} />,
+    <WeatherDetails
+      placeName="見本町"
+      weather={{ ...full, ...change }}
+      staleNote="取り直せなかったので、前の天気です"
+    />,
   );
   return html
     .replaceAll(/<\/(?:p|dt|dd|h3|li)>/g, "|")
