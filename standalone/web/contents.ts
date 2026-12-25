@@ -41,6 +41,9 @@ export const contents: RoomContents = {
       allRead: "全部読みました",
       bodyLoading: "本文を開いています",
       bodyUnavailable: "本文を開けませんでした",
+      markUnreadFailed: "未読に戻せませんでした",
+      confirmRemoval: "本当に外しますか？",
+      removeFailed: "棚から外せませんでした",
     },
   },
 };

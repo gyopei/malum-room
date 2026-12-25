@@ -21,7 +21,7 @@ export function Shelf({ onOpen }: { onOpen: (id: number) => void }) {
     <ShelvedArticles
       {...data}
       onOpen={({ id, readAt }) => {
-        if (readAt === null) markRead(id);
+        if (readAt === null) markRead({ id, read: true });
         onOpen(id);
       }}
     />

@@ -35,11 +35,31 @@ export function useArticle(id: number) {
   });
 }
 
+/** 読んだかどうかを変える。棚を閉じていても読み直すので、戻ったときには、もう新しくなっている。 */
 export function useMarkRead() {
   const { actions } = useRoomHost();
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (id: number) => actions.markRead({ id, read: true }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey }),
+    mutationFn: actions.markRead,
+    onSuccess: () => queryClient.refetchQueries({ queryKey, exact: true }),
+  });
+}
+
+/** 記事を棚から外す。手元の棚からも外すので、読み直しを待たずに棚へ戻れる。 */
+export function useRemoveArticle() {
+  const { actions } = useRoomHost();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: actions.deleteArticle,
+    onSuccess: (_, { id }) => {
+      queryClient.setQueryData<ActionResponse<"getLibrary">>(
+        queryKey,
+        (shelf) =>
+          shelf && {
+            articles: shelf.articles.filter((article) => article.id !== id),
+          },
+      );
+      return queryClient.invalidateQueries({ queryKey, exact: true });
+    },
   });
 }

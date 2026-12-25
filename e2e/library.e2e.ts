@@ -66,6 +66,93 @@ test("全部読むと、そう伝え、看板の数が消える", async ({ page,
   ).toBeVisible();
 });
 
+test("読んだ記事を未読に戻すと、棚に戻って、また未読に並ぶ", async ({
+  page,
+  room,
+}) => {
+  await page.goto(room.url);
+  await page.getByRole("button", { name: "図書館への入口" }).click();
+  const lighthouse = page.getByRole("button", { name: /灯台の光/ });
+
+  // 棚は読んでいる間に読み直すので、戻ったときには、もう読んだほうへ移っている
+  const reread = page.waitForResponse("**/actions/getLibrary");
+  await lighthouse.click();
+  await reread;
+  await page.route("**/actions/getLibrary", (route) => route.abort());
+  await page.getByRole("button", { name: "棚に戻る" }).click();
+  await expect(page.getByText("未読 2冊")).toBeVisible();
+  await page.unrouteAll();
+
+  await lighthouse.click();
+  await page.getByRole("button", { name: "未読に戻す" }).click();
+  await expect(page.getByText("未読 3冊")).toBeVisible();
+  await expect(page.getByText("読んだもの")).toBeHidden();
+  await page.getByRole("button", { name: "お部屋に戻る" }).click();
+  await expect(
+    page.getByRole("button", { name: "図書館への入口（未読3件）" }),
+  ).toBeVisible();
+});
+
+test("棚から外す前に、一度聞く。やめれば残り、外せば棚から消える", async ({
+  page,
+  room,
+}) => {
+  await page.goto(room.url);
+  await page.getByRole("button", { name: "図書館への入口" }).click();
+  const lighthouse = page.getByRole("button", { name: /灯台の光/ });
+  await lighthouse.click();
+  const askToRemove = page.getByRole("button", { name: "棚から外す" });
+  await askToRemove.click();
+  await expect(page.getByText("本当に外しますか？")).toBeVisible();
+  const cancel = page.getByRole("button", { name: "やめる" });
+  await expect(cancel).toBeFocused();
+  await cancel.click();
+  await expect(page.getByRole("article")).toBeVisible();
+
+  // 続けて2回押しても、聞くところで止まる
+  await askToRemove.dblclick();
+  // 棚に戻って読み直せなくても、外した記事は、もう並んでいない
+  await page.route("**/actions/getLibrary", (route) => route.abort());
+  const reread = page.waitForRequest("**/actions/getLibrary");
+  await page.getByRole("button", { name: "外す", exact: true }).click();
+  await reread;
+  await expect(page.getByText("未読 2冊")).toBeVisible();
+  await expect(lighthouse).toBeHidden();
+
+  await page.unrouteAll();
+  await room.stop();
+  await room.start();
+  await page.goto(room.url);
+  await page.getByRole("button", { name: "図書館への入口（未読2件）" }).click();
+  await expect(page.getByText("未読 2冊")).toBeVisible();
+  await expect(lighthouse).toBeHidden();
+});
+
+test("未読に戻せなくても、棚から外せなくても、そう伝えて記事に残り、もう一度試せる", async ({
+  page,
+  room,
+}) => {
+  await page.goto(room.url);
+  await page.getByRole("button", { name: "図書館への入口" }).click();
+  await page.getByRole("button", { name: /灯台の光/ }).click();
+  const alert = page.getByRole("alert");
+
+  await page.route("**/actions/{markRead,deleteArticle}", (route) =>
+    route.abort(),
+  );
+  await page.getByRole("button", { name: "未読に戻す" }).click();
+  await expect(alert).toHaveText("未読に戻せませんでした");
+  await page.getByRole("button", { name: "棚から外す" }).click();
+  await expect(alert).toBeHidden();
+  const remove = page.getByRole("button", { name: "外す", exact: true });
+  await remove.click();
+  await expect(alert).toHaveText("棚から外せませんでした");
+
+  await page.unrouteAll();
+  await remove.click();
+  await expect(page.getByText("未読 2冊")).toBeVisible();
+});
+
 test("本文の無い記事は、要約と出典だけを出す", async ({ page, room }) => {
   await page.goto(room.url);
   await page.getByRole("button", { name: "図書館への入口" }).click();
