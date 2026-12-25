@@ -1,8 +1,7 @@
 import type { Article } from "../../../../contract/library";
-import { LineIcon } from "../../components/LineIcon";
 import { useRoomHost } from "../../host/room-host";
 import { ArticleCard } from "./ArticleCard";
-import { QuietButton } from "./QuietButton";
+import { CollectNews } from "./CollectNews";
 import { Retry } from "./Retry";
 import { ShelfHeading } from "./ShelfHeading";
 import { useMarkRead, useShelf } from "./use-library";
@@ -26,7 +25,7 @@ export function Shelf({ onOpenArticle, onOpenProfile }: Props) {
     );
   }
 
-  const { unread, read } = data;
+  const { unread, read, status } = data;
   const cards = (articles: Article[]) =>
     articles.map((article) => (
       <li key={article.id}>
@@ -44,16 +43,13 @@ export function Shelf({ onOpenArticle, onOpenProfile }: Props) {
   return (
     <>
       <ShelfHeading unread={unread.length} read={read.length} />
-      <div className="mt-4">
-        <QuietButton onClick={onOpenProfile}>
-          <LineIcon
-            path="M4 8h9M17 8h3M4 16h3M11 16h9M15 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4M9 14a2 2 0 1 0 0 4 2 2 0 0 0 0-4"
-            className="size-4"
-          />
-          関心プロファイル
-        </QuietButton>
-      </div>
+      <CollectNews status={status} onOpenProfile={onOpenProfile} />
 
+      {unread.length + read.length === 0 && (
+        <p className="mt-14 text-center leading-relaxed text-balance">
+          {words.emptyGuide}
+        </p>
+      )}
       {unread.length > 0 && (
         <ul aria-label="未読" className="mt-6 space-y-3">
           {cards(unread)}

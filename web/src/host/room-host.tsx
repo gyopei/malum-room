@@ -19,6 +19,7 @@ export type ScreenActions = Pick<
   | "markRead"
   | "deleteArticle"
   | "saveProfile"
+  | "collectNews"
 >;
 
 /** 部屋の中身。絵、名前、セリフ、口調、地名は、ここだけから入る。 */
@@ -67,6 +68,8 @@ export interface RoomWords {
     unavailable: string;
     /** 棚に1冊も無い。棚のいちばん上に、大きく出る */
     empty: string;
+    /** 棚に1冊も無いときに、「集めてくる」を押せばよいと教える */
+    emptyGuide: string;
     /** 棚の記事を全部読んだ。棚のいちばん上に、大きく出る */
     allRead: string;
     /** 記事の本文が届くのを待っている */
@@ -79,6 +82,19 @@ export interface RoomWords {
     confirmRemoval: string;
     /** 記事を棚から外せない */
     removeFailed: string;
+  };
+  /** 棚の「集めてくる」と、その様子 */
+  collecting: {
+    /** 集めている。ボタンの中に出る */
+    running: string;
+    /** 集めている間、ボタンの下に出る */
+    runningNote: string;
+    /** 今日の分がもう並んでいるので、集めない */
+    capped: string;
+    /** 集め始められない */
+    notStarted: string;
+    /** 前に集めたとき、うまくいかなかった。棚の記事は減っていない */
+    failed: string;
   };
   /** 関心プロファイルを書く画面 */
   profile: {

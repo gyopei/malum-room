@@ -10,6 +10,7 @@ export const httpActions: ScreenActions = {
   markRead: post("markRead", actions.markRead),
   deleteArticle: post("deleteArticle", actions.deleteArticle),
   saveProfile: post("saveProfile", actions.saveProfile),
+  collectNews: post("collectNews", actions.collectNews),
 };
 
 function post<Asked, Request, Response>(
