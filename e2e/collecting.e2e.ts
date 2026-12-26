@@ -13,6 +13,14 @@ async function openShelf(page: Page, url: string) {
 const collectButton = (page: Page) =>
   page.getByRole("button", { name: "集めてくる" });
 
+/** 見本の記事が並ぶまで、時計を進める。読み直しが先に着くと、並ぶのは次の読み直しになる。 */
+async function passUntilCollected(page: Page) {
+  await expect(async () => {
+    await page.clock.fastForward(INTERVAL);
+    await expect(page.getByText("未読 6冊")).toBeVisible({ timeout: 1000 });
+  }).toPass();
+}
+
 test("「集めてくる」を押すと、集まった記事が、開いたままの棚に並ぶ。今日の分が並んだら、続きは明日になる", async ({
   page,
   room,
@@ -27,8 +35,7 @@ test("「集めてくる」を押すと、集まった記事が、開いたま�
   );
   await expect(page.getByText("未読 3冊")).toBeVisible();
 
-  await page.clock.fastForward(INTERVAL);
-  await expect(page.getByText("未読 6冊")).toBeVisible();
+  await passUntilCollected(page);
   await expect(
     page.getByRole("button", { name: /駅の古い時計/ }),
   ).toBeVisible();
@@ -79,8 +86,7 @@ test("棚を読み直している途中に押しても、後から届いた古�
   release();
   await (await old).finished();
 
-  await page.clock.fastForward(INTERVAL);
-  await expect(page.getByText("未読 6冊")).toBeVisible();
+  await passUntilCollected(page);
 });
 
 const notStarted =

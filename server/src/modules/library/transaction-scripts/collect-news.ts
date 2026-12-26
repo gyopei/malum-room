@@ -2,6 +2,8 @@ import {
   newArticle,
   type CollectedArticle,
 } from "../../../../../contract/library";
+import type { NewNotification } from "../../../../../contract/notifications";
+import { arrivalNotice } from "../domain/arrival-notice";
 import { lengthProblem } from "../domain/article-body";
 import { DAILY_MAX, startOfDay } from "../domain/daily-limit";
 import type { NewsCollector } from "../domain/news-collector";
@@ -14,6 +16,7 @@ interface Tools {
   feedback: RecordedFeedback;
   profile: StoredProfile;
   collector: NewsCollector;
+  notify: (notification: NewNotification) => Promise<unknown>;
   now: () => Date;
 }
 
@@ -40,26 +43,27 @@ export async function collectNews(tools: Tools) {
   }
 }
 
-/** 集まった記事を、先に渡されたものから、今日の分に足りるまで並べる。 */
+/** 集まった記事を、先に渡されたものから、今日の分に足りるまで並べて、通知を届ける。 */
 export async function saveCollectedArticles(
   tools: Tools,
   given: CollectedArticle[],
 ) {
-  const { articles, collector, now } = tools;
-  let added = 0;
+  const { articles, collector, notify, now } = tools;
+  const added: string[] = [];
   const status = await collector.finish(async () => {
     const max = await remainingToday(tools);
     for (const article of given.filter(isShelvable)) {
-      if (added === max) break;
+      if (added.length === max) break;
       const isNew = await articles.addIfNew({
         ...article,
         origin: "collect",
         collectedAt: now(),
       });
-      if (isNew) added += 1;
+      if (isNew) added.push(article.title);
     }
+    if (added.length > 0) await notify(arrivalNotice(added));
   });
-  return { added, status };
+  return { added: added.length, status };
 }
 
 async function remainingToday({ articles, now }: Tools): Promise<number> {

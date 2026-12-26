@@ -25,7 +25,8 @@ export const contents: RoomContents = {
       noting: characterNoting,
     },
     greeting: "いらっしゃい",
-    linesFor: ({ hour, weather }) => [
+    linesFor: ({ hour, weather, hasUnread }) => [
+      ...(hasUnread ? ["お知らせが届いてるよ"] : []),
       ...(weather ? linesAbout[weather] : []),
       greetingAt(hour),
       "わたしは見本だよ",
@@ -41,6 +42,12 @@ export const contents: RoomContents = {
       refreshing: "見ています",
       refreshFailed: "取れませんでした。少し待ってから、もう一度押してください",
       stale: "取り直せなかったので、前の天気です",
+    },
+    notifications: {
+      empty: "通知はありません",
+      emptyGuide: "新しい記事が並んだことなどが、ここに届きます",
+      markReadFailed: "既読にできませんでした。もう一度押してください",
+      deleteFailed: "消せませんでした。もう一度押してください",
     },
     library: {
       loading: "棚を開いています",

@@ -14,6 +14,10 @@ export type ScreenActions = Pick<
   RoomActions,
   | "getWeather"
   | "refreshWeather"
+  | "getNotifications"
+  | "markNotificationRead"
+  | "markAllNotificationsRead"
+  | "deleteNotification"
   | "getLibrary"
   | "getArticle"
   | "markRead"
@@ -72,6 +76,17 @@ export interface RoomWords {
     refreshFailed: string;
     /** 取り直せず、前の天気を出している。取った時刻の後ろに付く */
     stale: string;
+  };
+  /** 届いた通知の一覧 */
+  notifications: {
+    /** 1件も無い。大きく出る */
+    empty: string;
+    /** 1件も無いときに、何が届くところかを教える */
+    emptyGuide: string;
+    /** 読んだことにできない */
+    markReadFailed: string;
+    /** 消せない */
+    deleteFailed: string;
   };
   library: {
     /** 棚が届くのを待っている */
@@ -165,6 +180,8 @@ export interface Scene {
   /** 日本時間の 0〜23 時 */
   hour: number;
   weather: WeatherKind | null;
+  /** 読んでいない通知がある */
+  hasUnread: boolean;
 }
 
 const HostContext = createContext<RoomHost | null>(null);
