@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ActionResponse } from "../../../../contract/actions";
+import type { InputMethod } from "../../../../contract/chat";
 import { useRoomHost } from "../../host/room-host";
 import { refreshFeedback } from "./use-feedback";
 import { refreshShelf } from "./use-library";
@@ -20,8 +21,8 @@ export function useSendMessage(articleId: number | null) {
   const { actions } = useRoomHost();
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (message: string) =>
-      actions.sendChatMessage({ articleId, message }),
+    mutationFn: (spoken: { message: string; inputMethod: InputMethod }) =>
+      actions.sendChatMessage({ articleId, ...spoken }),
     onSuccess: async ({ sent, reply }) => {
       const queryKey = keyOf(articleId);
       // 読み直しの途中なら止めて、後から届く古い会話で上書きされないようにする
