@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { chatMessage, inputMethod, MESSAGE_MAX } from "./chat";
 import {
   article,
   collectedArticle,
@@ -59,7 +60,10 @@ export const actions = {
     request: z.object({ id: articleId, read: z.boolean() }),
     response: z.object({ ok: z.boolean() }),
   },
-  /** 記事を棚から外す。後で同じ出典の記事を並べると、読んでいない新しい記事になる。 */
+  /**
+   * 記事を棚から外す。その記事についての会話と感想も消える。
+   * 後で同じ出典の記事を並べると、読んでいない新しい記事になる。
+   */
   deleteArticle: {
     request: z.object({ id: articleId }),
     response: z.object({ ok: z.boolean() }),
@@ -83,6 +87,24 @@ export const actions = {
   saveCollectedArticles: {
     request: z.object({ articles: z.array(collectedArticle).max(6) }),
     response: z.object({ added: z.number(), status: collectStatus }),
+  },
+
+  /** キャラクターとの会話を、古い順に返す。長くなった会話は、新しいほうから200件まで。`articleId` が null なら、図書館全体についての会話。 */
+  getChat: {
+    request: z.object({ articleId: articleId.nullable().default(null) }),
+    response: z.object({ messages: z.array(chatMessage) }),
+  },
+  /**
+   * キャラクターに話しかけ、返事を待って、言ったことと一緒に返す。どちらも会話に残る。
+   * 次に集める記事に効く感想だったときは、感想としても記録する。返事をもらえなければ、何も残さない。
+   */
+  sendChatMessage: {
+    request: z.object({
+      articleId: articleId.nullable().default(null),
+      message: z.string().trim().min(1).max(MESSAGE_MAX),
+      inputMethod: inputMethod.default("text"),
+    }),
+    response: z.object({ sent: chatMessage, reply: chatMessage }),
   },
 };
 

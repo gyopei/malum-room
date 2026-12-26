@@ -27,6 +27,7 @@ export function hostWith(given: Needed & Partial<ServerHost>): ServerHost {
       start: nobody,
       finish: nobody,
     },
+    writeReply: nobody,
     ...given,
   };
 }

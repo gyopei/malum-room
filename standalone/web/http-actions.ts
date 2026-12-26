@@ -11,6 +11,8 @@ export const httpActions: ScreenActions = {
   deleteArticle: post("deleteArticle", actions.deleteArticle),
   saveProfile: post("saveProfile", actions.saveProfile),
   collectNews: post("collectNews", actions.collectNews),
+  getChat: post("getChat", actions.getChat),
+  sendChatMessage: post("sendChatMessage", actions.sendChatMessage),
 };
 
 function post<Asked, Request, Response>(

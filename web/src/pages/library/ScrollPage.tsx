@@ -8,11 +8,11 @@ interface Props {
   children: ReactNode;
 }
 
-/** 縦に長い画面。下まで送っても、戻るボタンは上に残る。 */
+/** 縦に長い画面。下まで送っても、戻るボタンは上に残る。下は、右下のボタンに隠れない分だけ空けてある。 */
 export function ScrollPage({ back, onBack, children }: Props) {
   return (
     <main className="h-full overflow-y-auto">
-      <div className="mx-auto max-w-[600px] px-5 pb-12">
+      <div className="mx-auto max-w-[600px] px-5 pb-28">
         <div className="bg-dots border-line sticky top-0 z-10 -mx-5 border-b px-5 pt-(--room-safe-top)">
           <button
             type="button"

@@ -9,30 +9,47 @@ import type {
   CollectRequest,
   NewsCollector,
 } from "../modules/library/domain/news-collector";
+import type {
+  Feedback,
+  ReplyWriter,
+  SpokenTo,
+} from "../modules/library/domain/reply-writer";
 import { articlesIn } from "../modules/library/repositories/articles";
+import { chatIn } from "../modules/library/repositories/chat";
+import { feedbackIn } from "../modules/library/repositories/feedback";
 import { profileIn } from "../modules/library/repositories/profile";
 import { addArticle } from "../modules/library/transaction-scripts/add-article";
 import {
   collectNews,
   saveCollectedArticles,
 } from "../modules/library/transaction-scripts/collect-news";
+import { removeArticle } from "../modules/library/transaction-scripts/remove-article";
+import { talk } from "../modules/library/transaction-scripts/talk";
 import type { WeatherSource } from "../modules/weather/domain/weather-source";
 import { weatherCacheIn } from "../modules/weather/repositories/weather-cache";
 import { getWeather } from "../modules/weather/transaction-scripts/get-weather";
 
-export type { CollectRequest, NewsCollector, WeatherSource };
+export type {
+  CollectRequest,
+  Feedback,
+  NewsCollector,
+  ReplyWriter,
+  SpokenTo,
+  WeatherSource,
+};
 
 /** サーバーが、動かす場所から受け取るもの。 */
 export interface ServerHost {
   db: Database;
   fetchWeather: WeatherSource;
   collector: NewsCollector;
+  writeReply: ReplyWriter;
   now: () => Date;
 }
 
 /** アクションを作る。要求と返事は、動くときにも契約で確かめる。 */
 export function createRoomActions(host: ServerHost) {
-  const { db, collector, now } = host;
+  const { db, collector, writeReply, now } = host;
   const weather = {
     cache: weatherCacheIn(db),
     fetchWeather: host.fetchWeather,
@@ -40,7 +57,10 @@ export function createRoomActions(host: ServerHost) {
   };
   const articles = articlesIn(db);
   const profile = profileIn(db);
+  const chat = chatIn(db);
+  const feedback = feedbackIn(db);
   const collecting = { articles, profile, collector, now };
+  const talking = { articles, chat, feedback, profile, writeReply, now };
 
   return {
     getWeather: checked(actions.getWeather, async () => ({
@@ -66,7 +86,7 @@ export function createRoomActions(host: ServerHost) {
       return { ok: true };
     }),
     deleteArticle: checked(actions.deleteArticle, async ({ id }) => {
-      await articles.remove(id);
+      await removeArticle({ articles, chat, feedback }, id);
       return { ok: true };
     }),
     saveProfile: checked(actions.saveProfile, async (given) => ({
@@ -76,6 +96,13 @@ export function createRoomActions(host: ServerHost) {
     saveCollectedArticles: checked(
       actions.saveCollectedArticles,
       ({ articles }) => saveCollectedArticles(collecting, articles),
+    ),
+
+    getChat: checked(actions.getChat, async ({ articleId }) => ({
+      messages: await chat.list(articleId),
+    })),
+    sendChatMessage: checked(actions.sendChatMessage, (spoken) =>
+      talk(talking, spoken),
     ),
   } satisfies RoomActions;
 }

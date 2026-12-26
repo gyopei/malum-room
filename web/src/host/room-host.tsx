@@ -20,6 +20,8 @@ export type ScreenActions = Pick<
   | "deleteArticle"
   | "saveProfile"
   | "collectNews"
+  | "getChat"
+  | "sendChatMessage"
 >;
 
 /** 部屋の中身。絵、名前、セリフ、口調、地名は、ここだけから入る。 */
@@ -29,6 +31,15 @@ export interface RoomContents {
     picture: Picture;
     /** 本を差し出している絵。図書館に、読んでいない記事があるときに出す */
     offering: Picture;
+    /** 話しているときの絵。どれも、隣に名前か文が付くので、説明は要らない */
+    talking: {
+      /** 顔。図書館の右下にあるボタンと、会話の見出しに、丸く切り抜いて出す */
+      face: string;
+      /** 返事を考えている */
+      thinking: string;
+      /** 感想を書き留めている */
+      noting: string;
+    };
     /** 開いたときに出ている一言 */
     greeting: string;
     /** つつかれるたびに、前から順に出すセリフ */
@@ -94,6 +105,25 @@ export interface RoomWords {
     /** 集め始められない */
     notStarted: string;
     /** 前に集めたとき、うまくいかなかった。棚の記事は減っていない */
+    failed: string;
+  };
+  /** キャラクターとの会話 */
+  chat: {
+    /** 前の会話が届くのを待っている */
+    loading: string;
+    /** 前の会話を開けない */
+    unavailable: string;
+    /** まだ何も話していないときに、記事について話しかけてもらう */
+    aboutArticle: string;
+    /** まだ何も話していないときに、図書館について話しかけてもらう */
+    aboutLibrary: string;
+    /** 書く欄が空のときに、中に薄く出る */
+    placeholder: string;
+    /** 返事を考えている */
+    thinking: string;
+    /** 言われたことを、感想として記録した */
+    recorded: string;
+    /** 返事をもらえない。書いたものは、欄に戻してある */
     failed: string;
   };
   /** 関心プロファイルを書く画面 */

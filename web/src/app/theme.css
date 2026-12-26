@@ -22,6 +22,7 @@
   --animate-poke: poke 0.35s ease-out;
   --animate-bubble: bubble 0.25s ease-out;
   --animate-sheet: sheet 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-picture: picture 0.3s ease-out;
 
   @keyframes breathe {
     50% {
@@ -43,6 +44,12 @@
     from {
       opacity: 0.4;
       transform: translateY(24px);
+    }
+  }
+  @keyframes picture {
+    from {
+      opacity: 0;
+      transform: translateY(3px) scale(0.97);
     }
   }
 }

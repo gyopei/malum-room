@@ -9,6 +9,7 @@ import page from "../web/index.html";
 import { answer } from "./answer";
 import { fillShelf } from "./sample-articles";
 import { sampleCollector } from "./sample-collector";
+import { sampleReply } from "./sample-reply";
 import { sampleWeather } from "./sample-weather";
 
 const repository = path.resolve(import.meta.dir, "../..");
@@ -31,6 +32,7 @@ const actions: ReturnType<typeof createRoomActions> = createRoomActions({
     (articles) => actions.saveCollectedArticles({ articles }),
     now,
   ),
+  writeReply: sampleReply,
 });
 await fillShelf(actions);
 

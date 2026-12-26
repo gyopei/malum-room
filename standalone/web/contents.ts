@@ -1,6 +1,9 @@
 import type { WeatherKind } from "../../contract/weather";
 import type { RoomContents } from "../../web/src/host/room-host";
+import characterFace from "./pictures/character-face.svg";
+import characterNoting from "./pictures/character-noting.svg";
 import characterOffering from "./pictures/character-offering.svg";
+import characterThinking from "./pictures/character-thinking.svg";
 import character from "./pictures/character.svg";
 import room from "./pictures/room.svg";
 
@@ -15,6 +18,11 @@ export const contents: RoomContents = {
     offering: {
       src: characterOffering,
       alt: "開いた本を差し出す、白くて丸い生きもの",
+    },
+    talking: {
+      face: characterFace,
+      thinking: characterThinking,
+      noting: characterNoting,
     },
     greeting: "いらっしゃい",
     linesFor: ({ hour, weather }) => [
@@ -54,6 +62,16 @@ export const contents: RoomContents = {
         "集め始められませんでした。少し待ってから、もう一度押してください",
       failed:
         "前に集めたときは、うまくいきませんでした。棚の記事はそのままです",
+    },
+    chat: {
+      loading: "前の会話を開いています",
+      unavailable: "前の会話を開けませんでした",
+      aboutArticle: "この記事、どうでしたか？ 質問でも大丈夫です",
+      aboutLibrary: "感想でも質問でも、どうぞ",
+      placeholder: "感想や質問を書く",
+      thinking: "考えています",
+      recorded: "記録しました",
+      failed: "返事をもらえませんでした。もう一度送ってください",
     },
     profile: {
       interestsMissing: "集めるものを書いてください",
