@@ -133,6 +133,7 @@ test("聞いている途中で、手で直すか、送るか、会話を閉じ�
   const { log, message, start, note } = await openChat(page, room.url);
   await start.click();
   await microphone.hear("空の話");
+  await expect(message).toHaveValue("空の話");
   await message.fill("海の話が好き");
   await expect(note).toBeHidden();
   expect(await microphone.isListening()).toBe(false);
