@@ -9,13 +9,15 @@ import { useMarkRead, useShelf } from "./use-library";
 interface Props {
   onOpenArticle: (id: number) => void;
   onOpenProfile: () => void;
+  /** 開いた記事が、読んだことになった */
+  onRead: () => void;
 }
 
 /** 棚。読んでいない記事が上、読んだ記事が下に並ぶ。開いた記事は、読んだことになる。 */
-export function Shelf({ onOpenArticle, onOpenProfile }: Props) {
+export function Shelf({ onOpenArticle, onOpenProfile, onRead }: Props) {
   const words = useRoomHost().contents.words.library;
   const { data, isFetching, refetch } = useShelf();
-  const { mutate: markRead } = useMarkRead();
+  const { mutate: markRead } = useMarkRead(onRead);
 
   if (!data) {
     return isFetching ? (
