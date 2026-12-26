@@ -22,7 +22,7 @@ interface Exchange {
   /** 言ったこと */
   message: string;
   reply: string;
-  /** 言ったことを、感想として記録したか */
+  /** 言ったことを、反応として記録したか */
   recorded: boolean;
   createdAt: Date;
 }

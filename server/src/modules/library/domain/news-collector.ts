@@ -1,3 +1,4 @@
+import type { FeedbackEntry } from "../../../../../contract/feedback";
 import type {
   Article,
   CollectStatus,
@@ -8,6 +9,8 @@ import type {
 export interface CollectRequest {
   /** 関心プロファイル。まだ書いていなければ null */
   profile: Profile | null;
+  /** 新しい反応から30件まで。新しい順。好みに寄せるために伝える */
+  feedback: FeedbackEntry[];
   /** もう棚にある記事。同じ話を選ばないように伝える */
   shelved: Article[];
   /** 今日、あと何件並べられるか */

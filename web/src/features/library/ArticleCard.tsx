@@ -1,15 +1,16 @@
+import type { ArticleFeedback } from "../../../../contract/feedback";
 import type { Article } from "../../../../contract/library";
 import { japanTime } from "../../components/japan-time";
 import { ArticleFacts } from "./ArticleFacts";
 
 interface Props {
-  article: Article;
+  article: Article & ArticleFeedback;
   onOpen: () => void;
 }
 
 /** 棚に並ぶ1冊。押すと開く。 */
 export function ArticleCard({ article, onOpen }: Props) {
-  const { date, time } = japanTime(new Date(article.collectedAt));
+  const { dateTime } = japanTime(new Date(article.collectedAt));
   const unread = article.readAt === null;
   return (
     <button
@@ -25,7 +26,8 @@ export function ArticleCard({ article, onOpen }: Props) {
         {article.summary}
       </span>
       <span className="font-display text-ink-dim mt-3 block text-xs">
-        {date} {time} に並んだ
+        {dateTime} に並んだ
+        {article.feedback.length > 0 && ` · 反応 ${article.feedback.length}件`}
       </span>
     </button>
   );

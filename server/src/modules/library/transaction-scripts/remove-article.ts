@@ -8,7 +8,7 @@ interface Tools {
   feedback: RecordedFeedback;
 }
 
-/** 記事を棚から外す。その記事についての会話と感想も消す。 */
+/** 記事を棚から外す。その記事についての会話と反応も消す。 */
 export async function removeArticle(
   { articles, chat, feedback }: Tools,
   id: number,

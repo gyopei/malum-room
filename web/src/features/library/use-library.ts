@@ -6,6 +6,7 @@ import {
 } from "@tanstack/react-query";
 import type { ActionResponse } from "../../../../contract/actions";
 import { useRoomHost } from "../../host/room-host";
+import { refreshFeedback } from "./use-feedback";
 
 type Library = ActionResponse<"getLibrary">;
 
@@ -49,13 +50,18 @@ export function useArticle(id: number) {
   });
 }
 
-/** 読んだかどうかを変える。棚を閉じていても読み直すので、戻ったときには、もう新しくなっている。 */
+/** 棚を読み直す。棚を閉じていても読み直すので、戻ったときには、もう新しくなっている。 */
+export function refreshShelf(queryClient: QueryClient): Promise<void> {
+  return queryClient.refetchQueries({ queryKey, exact: true });
+}
+
+/** 読んだかどうかを変える。 */
 export function useMarkRead() {
   const { actions } = useRoomHost();
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: actions.markRead,
-    onSuccess: () => queryClient.refetchQueries({ queryKey, exact: true }),
+    onSuccess: () => refreshShelf(queryClient),
   });
 }
 
@@ -69,6 +75,7 @@ export function useRemoveArticle() {
       await changeShelf(queryClient, ({ articles }) => ({
         articles: articles.filter((article) => article.id !== id),
       }));
+      void refreshFeedback(queryClient);
       return queryClient.invalidateQueries({ queryKey, exact: true });
     },
   });

@@ -15,13 +15,14 @@ export function japanTime(date: Date) {
     format.formatToParts(date).map(({ type, value }) => [type, value]),
   );
   const part = (type: Intl.DateTimeFormatPartTypes) => parts.get(type) ?? "";
+  const time = `${part("hour")}:${part("minute")}`;
   return {
     /** 「12月24日（木）」 */
     day: `${part("month")}月${part("day")}日（${part("weekday")}）`,
-    /** 「12/24」 */
-    date: `${part("month")}/${part("day")}`,
+    /** 「12/24 21:05」 */
+    dateTime: `${part("month")}/${part("day")} ${time}`,
     /** 「21:05」 */
-    time: `${part("hour")}:${part("minute")}`,
+    time,
     seconds: part("second"),
     hour: Number(part("hour")),
   };

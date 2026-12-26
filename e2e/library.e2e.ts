@@ -239,7 +239,7 @@ test("棚が空なら、そう伝えて、集め方を教える", async ({ page,
   await expect(page.getByText("棚はまだ空です")).toBeVisible();
   await expect(
     page.getByText(
-      "「集めてくる」を押すと、関心に合いそうな記事を探してきます",
+      "「集めてくる」を押すと、関心に合いそうな記事を探してきます。感想を話すほど、選び方が好みに近づきます",
     ),
   ).toBeVisible();
 });

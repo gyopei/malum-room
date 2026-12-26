@@ -13,6 +13,7 @@ export const httpActions: ScreenActions = {
   collectNews: post("collectNews", actions.collectNews),
   getChat: post("getChat", actions.getChat),
   sendChatMessage: post("sendChatMessage", actions.sendChatMessage),
+  getFeedback: post("getFeedback", actions.getFeedback),
 };
 
 function post<Asked, Request, Response>(

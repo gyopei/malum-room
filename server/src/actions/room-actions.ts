@@ -5,12 +5,13 @@ import {
   type RoomActions,
 } from "../../../contract/actions";
 import type { Database } from "../db/database";
+import { feedbackOn, summarize } from "../modules/library/domain/feedback";
 import type {
   CollectRequest,
   NewsCollector,
 } from "../modules/library/domain/news-collector";
 import type {
-  Feedback,
+  Reply,
   ReplyWriter,
   SpokenTo,
 } from "../modules/library/domain/reply-writer";
@@ -31,8 +32,8 @@ import { getWeather } from "../modules/weather/transaction-scripts/get-weather";
 
 export type {
   CollectRequest,
-  Feedback,
   NewsCollector,
+  Reply,
   ReplyWriter,
   SpokenTo,
   WeatherSource,
@@ -59,7 +60,7 @@ export function createRoomActions(host: ServerHost) {
   const profile = profileIn(db);
   const chat = chatIn(db);
   const feedback = feedbackIn(db);
-  const collecting = { articles, profile, collector, now };
+  const collecting = { articles, feedback, profile, collector, now };
   const talking = { articles, chat, feedback, profile, writeReply, now };
 
   return {
@@ -70,14 +71,23 @@ export function createRoomActions(host: ServerHost) {
       weather: await getWeather(weather, { refresh: true }),
     })),
 
-    getLibrary: checked(actions.getLibrary, async ({ limit }) => ({
-      articles: await articles.list(limit),
-      profile: await profile.read(),
-      status: await collector.status(),
-    })),
-    getArticle: checked(actions.getArticle, async ({ id }) => ({
-      article: await articles.find(id),
-    })),
+    getLibrary: checked(actions.getLibrary, async ({ limit }) => {
+      const shelved = await articles.list(limit);
+      const entries = await feedback.list();
+      return {
+        articles: shelved.map((article) => ({
+          ...article,
+          ...feedbackOn(article.id, entries),
+        })),
+        profile: await profile.read(),
+        status: await collector.status(),
+      };
+    }),
+    getArticle: checked(actions.getArticle, async ({ id }) => {
+      const article = await articles.find(id);
+      const entries = await feedback.list();
+      return { article: article && { ...article, ...feedbackOn(id, entries) } };
+    }),
     addArticle: checked(actions.addArticle, (given) =>
       addArticle({ articles, now }, given),
     ),
@@ -104,6 +114,14 @@ export function createRoomActions(host: ServerHost) {
     sendChatMessage: checked(actions.sendChatMessage, (spoken) =>
       talk(talking, spoken),
     ),
+    getFeedback: checked(actions.getFeedback, async ({ limit }) => {
+      const entries = await feedback.list();
+      return {
+        items: entries.slice(0, limit),
+        summary: summarize(entries),
+        profile: await profile.read(),
+      };
+    }),
   } satisfies RoomActions;
 }
 

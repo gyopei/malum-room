@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ActionResponse } from "../../../../contract/actions";
 import { useRoomHost } from "../../host/room-host";
+import { refreshFeedback } from "./use-feedback";
+import { refreshShelf } from "./use-library";
 
 const keyOf = (articleId: number | null) => ["library", "chat", articleId];
 
@@ -28,6 +30,11 @@ export function useSendMessage(articleId: number | null) {
         queryKey,
         (chat) => chat && { messages: [...chat.messages, sent, reply] },
       );
+      // 返事はもう出せるので、読み直しは待たない
+      if (reply.recorded) {
+        void refreshShelf(queryClient);
+        void refreshFeedback(queryClient);
+      }
     },
   });
 }

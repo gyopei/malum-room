@@ -11,7 +11,7 @@ import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 import type { Article, FullArticle } from "../../../../../contract/library";
 import type { Database } from "../../../db/database";
 
-const articles = sqliteTable("library_articles", {
+export const articles = sqliteTable("library_articles", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   title: text("title").notNull(),
   summary: text("summary").notNull(),

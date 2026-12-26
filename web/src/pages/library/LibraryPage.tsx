@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ArticleView } from "../../features/library/ArticleView";
+import { FeedbackTally } from "../../features/library/FeedbackTally";
 import { ProfileEditor } from "../../features/library/ProfileEditor";
 import { Shelf } from "../../features/library/Shelf";
 import { TalkButton } from "../../features/library/TalkButton";
@@ -29,7 +30,10 @@ export function LibraryPage({ onLeave }: { onLeave: () => void }) {
       ) : (
         <ScrollPage key={opened} back="棚に戻る" onBack={returnToShelf}>
           {opened === "profile" ? (
-            <ProfileEditor />
+            <>
+              <ProfileEditor />
+              <FeedbackTally />
+            </>
           ) : (
             <ArticleView id={opened} onDone={returnToShelf} />
           )}

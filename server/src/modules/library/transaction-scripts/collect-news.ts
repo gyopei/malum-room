@@ -6,10 +6,12 @@ import { lengthProblem } from "../domain/article-body";
 import { DAILY_MAX, startOfDay } from "../domain/daily-limit";
 import type { NewsCollector } from "../domain/news-collector";
 import type { Articles } from "../repositories/articles";
+import type { RecordedFeedback } from "../repositories/feedback";
 import type { StoredProfile } from "../repositories/profile";
 
 interface Tools {
   articles: Articles;
+  feedback: RecordedFeedback;
   profile: StoredProfile;
   collector: NewsCollector;
   now: () => Date;
@@ -17,7 +19,7 @@ interface Tools {
 
 /** 関心に合う記事を、集め始めてもらう。今日の分がもう並んでいれば、頼まない。 */
 export async function collectNews(tools: Tools) {
-  const { articles, profile, collector } = tools;
+  const { articles, feedback, profile, collector } = tools;
   const max = await remainingToday(tools);
   if (max === 0) {
     return { started: false, capped: true, status: await collector.status() };
@@ -25,6 +27,7 @@ export async function collectNews(tools: Tools) {
 
   const request = {
     profile: await profile.read(),
+    feedback: (await feedback.list()).slice(0, 30),
     shelved: await articles.list(100),
     max,
   };
