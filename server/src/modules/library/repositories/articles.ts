@@ -6,6 +6,7 @@ import {
   getTableColumns,
   gte,
   isNotNull,
+  isNull,
 } from "drizzle-orm";
 import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 import type { Article, FullArticle } from "../../../../../contract/library";
@@ -41,6 +42,7 @@ export interface Articles {
   addIfNew(row: NewRow): Promise<boolean>;
   /** 同じ出典の記事を書き換えて、番号を返す。無ければ undefined。 */
   revise(sourceUrl: string, change: Partial<Row>): Promise<number | undefined>;
+  hasUnread(): Promise<boolean>;
   setReadAt(id: number, readAt: Date | null): Promise<void>;
   remove(id: number): Promise<void>;
 }
@@ -103,6 +105,15 @@ export function articlesIn(db: Database): Articles {
         .where(eq(articles.sourceUrl, sourceUrl))
         .returning({ id: articles.id });
       return revised?.id;
+    },
+
+    async hasUnread() {
+      const found = await db
+        .select({ id: articles.id })
+        .from(articles)
+        .where(isNull(articles.readAt))
+        .limit(1);
+      return found.length > 0;
     },
 
     async setReadAt(id, readAt) {

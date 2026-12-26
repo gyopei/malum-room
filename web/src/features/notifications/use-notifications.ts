@@ -30,6 +30,12 @@ export function useDeleteNotification() {
   return useChange(useRoomHost().actions.deleteNotification);
 }
 
+/** 通知を読み直す関数を受け取る。お部屋にいない間も読み直すので、戻ったときに古い通知を出さない。 */
+export function useRefreshNotifications(): () => void {
+  const queryClient = useQueryClient();
+  return () => void queryClient.refetchQueries({ queryKey });
+}
+
 /** 通知を変えて、読み直す。読み直すまでは、終わったことにしない。 */
 function useChange<Request>(change: (request: Request) => Promise<unknown>) {
   const queryClient = useQueryClient();

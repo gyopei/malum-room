@@ -1,4 +1,4 @@
-import { desc, eq, isNull } from "drizzle-orm";
+import { and, desc, eq, isNull } from "drizzle-orm";
 import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 import type {
   NewNotification,
@@ -26,6 +26,8 @@ export interface Notifications {
   markRead(id: number, readAt: Date): Promise<void>;
   /** 読んでいないものだけを、読んだことにする。 */
   markAllRead(readAt: Date): Promise<void>;
+  /** そこから届いたもののうち、読んでいないものを、読んだことにする。 */
+  markReadFrom(source: string, readAt: Date): Promise<void>;
   remove(id: number): Promise<void>;
 }
 
@@ -67,6 +69,15 @@ export function notificationsIn(db: Database): Notifications {
         .update(notifications)
         .set({ readAt })
         .where(isNull(notifications.readAt));
+    },
+
+    async markReadFrom(source, readAt) {
+      await db
+        .update(notifications)
+        .set({ readAt })
+        .where(
+          and(eq(notifications.source, source), isNull(notifications.readAt)),
+        );
     },
 
     async remove(id) {

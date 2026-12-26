@@ -122,7 +122,7 @@ describe("届いた通知", () => {
   });
 });
 
-test("集めた記事が並ぶと、何冊かと、その題の通知が届く。1冊も並ばなければ届かない", async () => {
+describe("記事が並んだことの通知", () => {
   const article = (number: number) => ({
     title: `記事${number}`,
     summary: "要約",
@@ -130,18 +130,53 @@ test("集めた記事が並ぶと、何冊かと、その題の通知が届く�
     bodyKind: "guide" as const,
     sourceUrl: `https://example.com/${number}`,
   });
-  await actions.saveCollectedArticles({ articles: [] });
-  expect(await list()).toEqual([]);
+  const unread = async () =>
+    (await list()).filter(({ readAt }) => !readAt).map(({ title }) => title);
 
-  const articles = [article(1), article(1), article(2)];
-  await actions.saveCollectedArticles({ articles });
-  expect(await list()).toMatchObject([
-    {
-      title: "図書館に新しい記事が2冊",
-      body: "記事1 / 記事2",
-      source: "図書館",
-      url: null,
-      createdAt: "2026-12-24T12:00:00.000Z",
-    },
-  ]);
+  test("何冊かと、その題が届く。1冊も並ばなければ届かない", async () => {
+    await actions.saveCollectedArticles({ articles: [] });
+    expect(await list()).toEqual([]);
+
+    const articles = [article(1), article(1), article(2)];
+    await actions.saveCollectedArticles({ articles });
+    expect(await list()).toMatchObject([
+      {
+        title: "図書館に新しい記事が2冊",
+        body: "記事1 / 記事2",
+        source: "図書館",
+        url: null,
+        createdAt: "2026-12-24T12:00:00.000Z",
+      },
+    ]);
+  });
+
+  test("記事を全部読むと、読んだことになる。ほかから届いた通知は、そのまま残る", async () => {
+    await actions.addNotification({ title: "ほかの知らせ", source: "見本" });
+    await actions.addNotification({ title: "どこからか分からない知らせ" });
+    const others = ["どこからか分からない知らせ", "ほかの知らせ"];
+    await actions.saveCollectedArticles({ articles: [article(1), article(2)] });
+
+    await actions.markRead({ id: 1, read: true });
+    expect(await unread()).toEqual(["図書館に新しい記事が2冊", ...others]);
+    await actions.markRead({ id: 1, read: false });
+    await actions.markRead({ id: 2, read: true });
+    expect(await unread()).toEqual(["図書館に新しい記事が2冊", ...others]);
+    await actions.markRead({ id: 1, read: true });
+    expect(await unread()).toEqual(others);
+  });
+
+  test("最後の読んでいない記事を棚から外しても、読んだことになる", async () => {
+    await actions.saveCollectedArticles({ articles: [article(1), article(2)] });
+    await actions.markRead({ id: 1, read: true });
+    await actions.deleteArticle({ id: 2 });
+    expect(await unread()).toEqual([]);
+  });
+
+  test("先に読んだ通知の時刻は変わらない", async () => {
+    await actions.saveCollectedArticles({ articles: [article(1)] });
+    await actions.markAllNotificationsRead({});
+    passMinutes(1);
+    await actions.markRead({ id: 1, read: true });
+    expect((await list())[0]?.readAt).toBe("2026-12-24T12:00:00.000Z");
+  });
 });

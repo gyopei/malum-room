@@ -55,13 +55,16 @@ export function refreshShelf(queryClient: QueryClient): Promise<void> {
   return queryClient.refetchQueries({ queryKey, exact: true });
 }
 
-/** 読んだかどうかを変える。 */
-export function useMarkRead() {
+/** 読んだかどうかを変える。`onChanged` は、画面を移った後でも呼ばれる。 */
+export function useMarkRead(onChanged?: () => void) {
   const { actions } = useRoomHost();
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: actions.markRead,
-    onSuccess: () => refreshShelf(queryClient),
+    onSuccess: () => {
+      onChanged?.();
+      return refreshShelf(queryClient);
+    },
   });
 }
 

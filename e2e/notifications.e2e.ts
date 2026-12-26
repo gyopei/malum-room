@@ -92,6 +92,36 @@ test("図書館にいる間に届いた通知も、お部屋に戻ると吹き�
   await expect(bubble(page)).toHaveText("1件目");
 });
 
+test("最後の読んでいない記事を読むと、記事が並んだことの通知は、お部屋に戻ったときには消えている", async ({
+  page,
+  request,
+  room,
+}) => {
+  await notify(request, room.url, {
+    title: "図書館に新しい記事が3冊",
+    source: "図書館",
+  });
+  for (const id of [1, 2]) {
+    await request.post(`${room.url}actions/markRead`, {
+      data: { id, read: true },
+    });
+  }
+  await page.goto(room.url);
+  await expect(bubble(page)).toHaveText("図書館に新しい記事が3冊");
+
+  await page.getByRole("button", { name: /^図書館への入口/ }).click();
+  const reread = page.waitForResponse("**/actions/getNotifications");
+  const shelf = page.getByRole("list", { name: "未読" });
+  await shelf.getByRole("button").click();
+  await reread;
+  await page.getByRole("button", { name: "棚に戻る" }).click();
+
+  // 戻ってからの読み直しが届く前でも、古い通知は出ない
+  await page.route("**/actions/getNotifications", () => undefined);
+  await page.getByRole("button", { name: "お部屋に戻る" }).click();
+  await expect(bubble(page)).toHaveText("いらっしゃい");
+});
+
 test("既読にできないときも、消せないときも、そう伝えて、もう一度できる", async ({
   page,
   request,

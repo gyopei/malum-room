@@ -6,6 +6,7 @@ import {
 } from "../../../contract/actions";
 import type { NewNotification } from "../../../contract/notifications";
 import type { Database } from "../db/database";
+import { ARRIVAL_SOURCE } from "../modules/library/domain/arrival-notice";
 import { feedbackOn, summarize } from "../modules/library/domain/feedback";
 import type {
   CollectRequest,
@@ -25,6 +26,7 @@ import {
   collectNews,
   saveCollectedArticles,
 } from "../modules/library/transaction-scripts/collect-news";
+import { markRead } from "../modules/library/transaction-scripts/mark-read";
 import { removeArticle } from "../modules/library/transaction-scripts/remove-article";
 import { talk } from "../modules/library/transaction-scripts/talk";
 import { notificationsIn } from "../modules/notifications/repositories/notifications";
@@ -63,6 +65,8 @@ export function createRoomActions(host: ServerHost) {
   const chat = chatIn(db);
   const feedback = feedbackIn(db);
   const notifications = notificationsIn(db);
+  const settleArrivals = () =>
+    notifications.markReadFrom(ARRIVAL_SOURCE, now());
   const collecting = {
     articles,
     feedback,
@@ -126,12 +130,12 @@ export function createRoomActions(host: ServerHost) {
     addArticle: checked(actions.addArticle, (given) =>
       addArticle({ articles, now }, given),
     ),
-    markRead: checked(actions.markRead, async ({ id, read }) => {
-      await articles.setReadAt(id, read ? now() : null);
+    markRead: checked(actions.markRead, async (change) => {
+      await markRead({ articles, settleArrivals, now }, change);
       return { ok: true };
     }),
     deleteArticle: checked(actions.deleteArticle, async ({ id }) => {
-      await removeArticle({ articles, chat, feedback }, id);
+      await removeArticle({ articles, chat, feedback, settleArrivals }, id);
       return { ok: true };
     }),
     saveProfile: checked(actions.saveProfile, async (given) => ({
