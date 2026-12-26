@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, test } from "bun:test";
 import { sql } from "drizzle-orm";
 import type { LibSQLDatabase } from "drizzle-orm/libsql";
 import { InvalidRequest } from "../../contract/actions";
-import type { CollectStatus } from "../../contract/library";
+import type { CollectStatus, Section } from "../../contract/library";
 import {
   createRoomActions,
   type CollectRequest,
@@ -57,7 +57,7 @@ function collected(number: number, more: object = {}) {
   return {
     title: `記事${number}`,
     summary: `要約${number}`,
-    body: guide,
+    sections: [{ text: guide }],
     bodyKind: "guide" as const,
     sourceUrl: `https://example.com/${number}`,
     ...more,
@@ -150,6 +150,37 @@ describe("集まった記事を並べる", () => {
     });
     expect(added).toBe(1);
     expect(await shelf()).toEqual(["記事4", "前からある記事"]);
+  });
+
+  const bodyOf = async (sections: Section[]) => {
+    await actions.saveCollectedArticles({
+      articles: [collected(1, { sections })],
+    });
+    return (await actions.getArticle({ id: 1 })).article?.body;
+  };
+
+  test("本文は、見出しと文を別の欄で受け取り、空行で分けてつなぐ", async () => {
+    const sections = [
+      { heading: null, text: "はじめの文" },
+      { heading: "1つ目", text: "文\n\n- 箇条書き" },
+      { heading: "2つ目", text: "続きの文" },
+    ];
+    expect(await bodyOf(sections)).toBe(
+      "はじめの文\n\n## 1つ目\n\n文\n\n- 箇条書き\n\n## 2つ目\n\n続きの文",
+    );
+  });
+
+  test("見出しの欄に印や改行が入っていても、1行の見出しになる。空の見出しは無いものとする", async () => {
+    const sections = [
+      { heading: "### 長い\n見出し", text: "文" },
+      { heading: " ", text: "続きの文" },
+    ];
+    expect(await bodyOf(sections)).toBe("## 長い 見出し\n\n文\n\n続きの文");
+  });
+
+  test("本文が空の記事は飛ばす", async () => {
+    expect(await bodyOf([])).toBeUndefined();
+    expect(await bodyOf([{ heading: null, text: " " }])).toBeUndefined();
   });
 
   test("1件も無くても、集め終えたことにする", async () => {

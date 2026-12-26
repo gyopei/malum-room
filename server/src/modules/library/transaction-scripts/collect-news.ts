@@ -4,7 +4,7 @@ import {
 } from "../../../../../contract/library";
 import type { NewNotification } from "../../../../../contract/notifications";
 import { arrivalNotice } from "../domain/arrival-notice";
-import { lengthProblem } from "../domain/article-body";
+import { lengthProblem, writeBody } from "../domain/article-body";
 import { DAILY_MAX, startOfDay } from "../domain/daily-limit";
 import type { NewsCollector } from "../domain/news-collector";
 import type { Articles } from "../repositories/articles";
@@ -52,7 +52,7 @@ export async function saveCollectedArticles(
   const added: string[] = [];
   const status = await collector.finish(async () => {
     const max = await remainingToday(tools);
-    for (const article of given.filter(isShelvable)) {
+    for (const article of given.map(withBody).filter(isShelvable)) {
       if (added.length === max) break;
       const isNew = await articles.addIfNew({
         ...article,
@@ -71,8 +71,17 @@ async function remainingToday({ articles, now }: Tools): Promise<number> {
   return Math.max(0, DAILY_MAX - collected);
 }
 
-function isShelvable({ sourceUrl, body, bodyKind }: CollectedArticle): boolean {
+function withBody({ sections, ...article }: CollectedArticle) {
+  return { ...article, body: writeBody(sections) };
+}
+
+function isShelvable({
+  sourceUrl,
+  body,
+  bodyKind,
+}: ReturnType<typeof withBody>): boolean {
   return (
+    body !== "" &&
     newArticle.shape.sourceUrl.safeParse(sourceUrl).success &&
     lengthProblem(body, bodyKind) === null
   );

@@ -126,7 +126,7 @@ describe("記事が並んだことの通知", () => {
   const article = (number: number) => ({
     title: `記事${number}`,
     summary: "要約",
-    body: "日本語の記事の、短い案内",
+    sections: [{ text: "日本語の記事の、短い案内" }],
     bodyKind: "guide" as const,
     sourceUrl: `https://example.com/${number}`,
   });
