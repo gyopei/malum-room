@@ -243,26 +243,19 @@ test("会話を読み直している途中に送っても、後から届いた�
   await expect(log).toContainText("覚えておくね");
 });
 
-test("話しかけるボタンは、画面を送っている間だけ小さくなる。いちばん下まで送れば、記事のボタンに重ならない", async ({
+test("話しかけるボタンは、画面を送っても大きさが変わらない。いちばん下まで送れば、記事のボタンに重ならない", async ({
   page,
   room,
 }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.clock.install();
   await enterLibrary(page, room.url);
   await openArticle(page);
-  const talk = async () =>
-    (await talkButton(page).boundingBox()) ?? { y: 0, width: 0 };
-  await expect.poll(async () => (await talk()).width).toBe(56);
+  const before = await talkButton(page).boundingBox();
 
   await page.getByRole("article").hover();
   await page.mouse.wheel(0, 9999);
-  await expect.poll(async () => (await talk()).width).toBeLessThan(50);
-  await page.clock.fastForward(700);
-  await expect.poll(async () => (await talk()).width).toBe(56);
-
   const remove = page.getByRole("button", { name: "棚から外す" });
   await expect(remove).toBeInViewport({ ratio: 1 });
+  expect(await talkButton(page).boundingBox()).toEqual(before);
   const box = await remove.boundingBox();
-  expect(box && box.y + box.height).toBeLessThan((await talk()).y);
+  expect(box && box.y + box.height).toBeLessThan(before?.y ?? 0);
 });
