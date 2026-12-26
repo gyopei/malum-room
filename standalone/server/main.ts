@@ -42,6 +42,7 @@ const server = serve({
   port,
   routes: {
     "/": page,
+    "/widget": page,
     "/actions/:name": {
       POST: (request) => answer(actions, request.params.name, request),
     },

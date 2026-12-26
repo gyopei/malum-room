@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "../../web/src/app/App";
+import { Widget } from "../../web/src/app/Widget";
 import { contents } from "./contents";
 import { httpActions } from "./http-actions";
 
@@ -19,10 +20,16 @@ const queryClient = new QueryClient({
   },
 });
 
+const host = { actions: httpActions, contents };
+
 createRoot(root).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <App host={{ actions: httpActions, contents }} />
+      {location.pathname === "/widget" ? (
+        <Widget host={host} />
+      ) : (
+        <App host={host} />
+      )}
     </QueryClientProvider>
   </StrictMode>,
 );
