@@ -35,7 +35,7 @@ DB に求めるのは、[`Database`](../../server/src/db/database.ts) に並べ�
 
 ## 動かす場所がすること
 
-- 立ち上げるときに、`server/migrations/` を DB に流す。
+- 立ち上げるときに、`server/migrations/` を DB に流す。表がもうある DB にも、中身を残したまま重ねられる。
 - 名前で呼ばれたアクションを `createRoomActions` の返したものへ渡し、結果を返す。要求と返事の形は、アクションの側で確かめるので、二重に確かめなくてよい。その場所だけの決まりがあれば、渡す前に狭める（記事の分類を、決まった言葉から選ばせるなど）。
 - 画面は、TanStack Query の `QueryClientProvider` で包んだ中に `App` を置く。取ったデータの持ち方は、動かす場所のものを使う。
 - ページの `<meta name="viewport">` に `interactive-widget=resizes-content` を付ける。スマートフォンのキーボードが出たときに、お部屋がその分だけ低くなり、書く欄も会話も見える。
