@@ -42,9 +42,18 @@ export const newArticle = z.object({
   publishedAt: z.string().trim().max(50).nullable().default(null),
 });
 
+/** 本文のひと区切り。見出しと文を別の欄で受け取り、見出しの付け方を、書く側の約束に頼らない。 */
+export const section = z.object({
+  /** 見出しの無い区切りなら null */
+  heading: z.string().trim().max(300).nullable().default(null),
+  /** 見出しに続く文。空行で段落を分ける。箇条書きと強調の書き方は、本文と同じ */
+  text: z.string().trim().max(20_000),
+});
+
 /** 集めてきた記事。http でない URL や、種類に合わない長さの本文は、ここでは断らずに並べるときに飛ばす。1件のために、ほかの記事まで並ばなくなるのを防ぐ。 */
-export const collectedArticle = newArticle.extend({
-  body: z.string().trim().min(1).max(20_000),
+export const collectedArticle = newArticle.omit({ body: true }).extend({
+  /** 本文 */
+  sections: z.array(section).max(50),
   bodyKind,
   sourceUrl: z.url().max(2000),
 });
@@ -80,6 +89,7 @@ export type BodyKind = z.infer<typeof bodyKind>;
 export type Article = z.infer<typeof article>;
 export type FullArticle = z.infer<typeof fullArticle>;
 export type NewArticle = z.infer<typeof newArticle>;
+export type Section = z.infer<typeof section>;
 export type CollectedArticle = z.infer<typeof collectedArticle>;
 export type CollectStatus = z.infer<typeof collectStatus>;
 export type NewProfile = z.infer<typeof newProfile>;

@@ -1,5 +1,5 @@
 import { InvalidRequest } from "../../../../../contract/actions";
-import type { BodyKind } from "../../../../../contract/library";
+import type { BodyKind, Section } from "../../../../../contract/library";
 
 const DIGEST_MIN = 600;
 const GUIDE_MAX = 2000;
@@ -15,6 +15,19 @@ export function withKind(
   const problem = lengthProblem(body, bodyKind);
   if (problem) throw new InvalidRequest(problem);
   return { body, bodyKind };
+}
+
+/** 区切りをつなげて、本文にする。 */
+export function writeBody(sections: Section[]): string {
+  return sections
+    .flatMap(({ heading, text }) => [heading && headingLine(heading), text])
+    .filter(Boolean)
+    .join("\n\n");
+}
+
+/** 見出しの行。見出しの欄に `##` や改行が入っていても、1行の見出しにする。 */
+function headingLine(heading: string): string {
+  return `## ${heading.replace(/^#+\s*/, "").replaceAll(/\s+/g, " ")}`;
 }
 
 /** 本文の長さが種類に合わなければ、その理由を返す。 */
