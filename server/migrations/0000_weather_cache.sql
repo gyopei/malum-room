@@ -1,4 +1,4 @@
-CREATE TABLE `weather_cache` (
+CREATE TABLE IF NOT EXISTS `weather_cache` (
 	`id` integer PRIMARY KEY NOT NULL,
 	`payload` text NOT NULL,
 	`fetched_at` integer NOT NULL

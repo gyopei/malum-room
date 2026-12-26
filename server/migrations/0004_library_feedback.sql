@@ -1,4 +1,4 @@
-CREATE TABLE `library_feedback` (
+CREATE TABLE IF NOT EXISTS `library_feedback` (
 	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
 	`article_id` integer REFERENCES `library_articles`(`id`),
 	`rating` text,

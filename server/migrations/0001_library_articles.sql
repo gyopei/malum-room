@@ -1,4 +1,4 @@
-CREATE TABLE `library_articles` (
+CREATE TABLE IF NOT EXISTS `library_articles` (
 	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
 	`title` text NOT NULL,
 	`summary` text NOT NULL,

@@ -70,7 +70,7 @@ flowchart LR
 | 色、書体の指定、動き | `web/src/app/theme.css` |
 | アイコン | 使う機能のフォルダ。2つ以上の機能で使うものは `web/src/components` |
 | キャラクターと部屋の絵、名前、セリフ、使う人に話しかける文、地名 | このコードには置かない。[動かす場所](hosts.md) が渡す。見本は `standalone/web` |
-| DBの変更（SQL） | `server/migrations/` |
+| DBの変更（SQL） | `server/migrations/`。表は `IF NOT EXISTS` を付けて作り、もうある DB にも重ねられるようにする |
 
 ## 機能を足すとき
 
