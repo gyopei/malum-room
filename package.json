@@ -1,6 +1,7 @@
 {
   "name": "malum-room",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "trustedDependencies": [],
   "devDependencies": {
