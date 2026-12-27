@@ -4,7 +4,7 @@
 
 このリポジトリにあるのは、部屋の枠だけです。誰が住むか、どこで動かすかは外から渡すので、枠のコードを変えずに差し替えられます。見本のキャラクターとデータを置いてあるので、単体でも動きます。
 
-<img src="docs/images/room.webp" width="830" alt="左は、夜の部屋に見本のキャラクターがいて、時計と天気と、図書館への看板が出ている画面。中央は、天気の詳しい表示を開いた画面。右は、図書館の棚に記事が並んでいる画面" />
+<img src="docs/images/room.webp" width="830" alt="左は、夜の部屋に見本のキャラクターがいて、時計、天気、図書館への看板、届いた通知が出ている画面。中央は、図書館の棚に記事が並んでいる画面。右は、記事についてキャラクターと話している画面" />
 
 ## 見どころ
 
@@ -46,3 +46,9 @@ just check             # 全部の検査とテスト
 | [`docs/`](docs/README.md) | 設計書と、決めた理由（ADR）。最初に読むのは [概要](docs/overview.md) |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | 作業の約束 |
 | [`AGENTS.md`](AGENTS.md) | AI エージェントの入口 |
+
+ハーネスと設計書の作りは、先に作った [harness-sample](https://github.com/gyopei/harness-sample) を下敷きにしています。
+
+## ライセンス
+
+[MIT License](LICENSE) です。スキルに取り込んだ文の許諾は [THIRD_PARTY_NOTICES.md](.claude/skills/THIRD_PARTY_NOTICES.md) にあります。
