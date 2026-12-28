@@ -79,7 +79,7 @@ test("リンクのある通知を押すと、リンク先が別の画面で開�
   await expect(panel(page)).not.toContainText("未読");
 });
 
-test("図書館にいる間に届いた通知も、お部屋に戻ると吹き出しに出ている", async ({
+test("図書館にいる間に届いた通知も、部屋に戻ると吹き出しに出ている", async ({
   page,
   request,
   room,
@@ -88,11 +88,11 @@ test("図書館にいる間に届いた通知も、お部屋に戻ると吹き�
   await expect(bubble(page)).toHaveText("いらっしゃい");
   await page.getByRole("button", { name: "図書館への入口" }).click();
   await notify(request, room.url, { title: "1件目" });
-  await page.getByRole("button", { name: "お部屋に戻る" }).click();
+  await page.getByRole("button", { name: "部屋に戻る" }).click();
   await expect(bubble(page)).toHaveText("1件目");
 });
 
-test("最後の読んでいない記事を読むと、記事が並んだことの通知は、お部屋に戻ったときには消えている", async ({
+test("最後の読んでいない記事を読むと、記事が並んだことの通知は、部屋に戻ったときには消えている", async ({
   page,
   request,
   room,
@@ -118,7 +118,7 @@ test("最後の読んでいない記事を読むと、記事が並んだこと�
 
   // 戻ってからの読み直しが届く前でも、古い通知は出ない
   await page.route("**/actions/getNotifications", () => undefined);
-  await page.getByRole("button", { name: "お部屋に戻る" }).click();
+  await page.getByRole("button", { name: "部屋に戻る" }).click();
   await expect(bubble(page)).toHaveText("いらっしゃい");
 });
 

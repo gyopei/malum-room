@@ -50,4 +50,4 @@ const server = serve({
   fetch: () => new Response("Not Found", { status: 404 }),
 });
 
-console.log(`お部屋を開いた: ${server.url.href}`);
+console.log(`部屋を開いた: ${server.url.href}`);

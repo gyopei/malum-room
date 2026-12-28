@@ -9,7 +9,7 @@ export function useNotifications() {
   return useQuery({
     queryKey,
     queryFn: () => actions.getNotifications({}),
-    // 図書館にいる間に届くことがあるので、お部屋に戻るたびに読み直す
+    // 図書館にいる間に届くことがあるので、部屋に戻るたびに読み直す
     staleTime: 0,
     select: ({ notifications }) => ({
       all: notifications,
@@ -30,7 +30,7 @@ export function useDeleteNotification() {
   return useChange(useRoomHost().actions.deleteNotification);
 }
 
-/** 通知を読み直す関数を受け取る。お部屋にいない間も読み直すので、戻ったときに古い通知を出さない。 */
+/** 通知を読み直す関数を受け取る。部屋にいない間も読み直すので、戻ったときに古い通知を出さない。 */
 export function useRefreshNotifications(): () => void {
   const queryClient = useQueryClient();
   return () => void queryClient.refetchQueries({ queryKey });

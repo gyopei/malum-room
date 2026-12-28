@@ -2,7 +2,7 @@ import { RoomHostProvider, type RoomHost } from "../host/room-host";
 import { WidgetPage } from "../pages/widget/WidgetPage";
 import "./theme.css";
 
-/** 端末のホーム画面などに置く、小さなお部屋。`App` と同じ所に、代わりに置く。 */
+/** 端末のホーム画面などに置く、小さな部屋。`App` と同じ所に、代わりに置く。 */
 export function Widget({ host }: { host: RoomHost }) {
   return (
     <RoomHostProvider host={host}>

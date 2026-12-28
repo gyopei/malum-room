@@ -62,7 +62,7 @@ test("全部読むと、そう伝え、看板の数が消える", async ({ page,
   await expect(page.getByRole("img")).toHaveAccessibleName(
     "首から札を下げた、白くて丸い生きもの",
   );
-  await page.getByRole("button", { name: "お部屋に戻る" }).click();
+  await page.getByRole("button", { name: "部屋に戻る" }).click();
   await expect(
     page.getByRole("button", { name: "図書館への入口", exact: true }),
   ).toBeVisible();
@@ -89,7 +89,7 @@ test("読んだ記事を未読に戻すと、棚に戻って、また未読に�
   await page.getByRole("button", { name: "未読に戻す" }).click();
   await expect(page.getByText("未読 3冊")).toBeVisible();
   await expect(page.getByText("読んだもの")).toBeHidden();
-  await page.getByRole("button", { name: "お部屋に戻る" }).click();
+  await page.getByRole("button", { name: "部屋に戻る" }).click();
   await expect(
     page.getByRole("button", { name: "図書館への入口（未読3件）" }),
   ).toBeVisible();

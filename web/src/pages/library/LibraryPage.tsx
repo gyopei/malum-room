@@ -21,7 +21,7 @@ export function LibraryPage({ onLeave }: { onLeave: () => void }) {
     <>
       {/* key を分けると別の画面として作り直されるので、前の画面で送った位置が残らない */}
       {opened === "shelf" ? (
-        <ScrollPage key="shelf" back="お部屋に戻る" onBack={onLeave}>
+        <ScrollPage key="shelf" back="部屋に戻る" onBack={onLeave}>
           <h1 className="sr-only">図書館</h1>
           <Shelf
             onOpenArticle={setOpened}

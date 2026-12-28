@@ -7,7 +7,7 @@ import path from "node:path";
 
 const repository = path.resolve(import.meta.dirname, "..");
 
-/** 空のデータから、本物の入口で立ち上げたお部屋。 */
+/** 空のデータから、本物の入口で立ち上げた部屋。 */
 class Room {
   url = "";
   private readonly data: string;
@@ -35,7 +35,7 @@ class Room {
         if (url) resolve(url);
       });
       server.once("exit", () => {
-        reject(new Error("お部屋が立ち上がらなかった"));
+        reject(new Error("部屋が立ち上がらなかった"));
       });
     });
   }
