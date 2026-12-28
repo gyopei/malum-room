@@ -34,7 +34,7 @@ export const actions = {
     request: z.object({}),
     response: z.object({ notifications: z.array(notification) }),
   },
-  /** 通知を1件届ける。読むまでは、いちばん新しいものの題が、お部屋の吹き出しに出る。 */
+  /** 通知を1件届ける。読むまでは、いちばん新しいものの題が、部屋の吹き出しに出る。 */
   addNotification: {
     request: newNotification,
     response: z.object({ id: z.number() }),

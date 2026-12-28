@@ -14,11 +14,11 @@ install:
 install-browser:
     playwright install --only-shell chromium
 
-# お部屋を立ち上げる（データは data/ に残る）
+# 部屋を立ち上げる（データは data/ に残る）
 start:
     NODE_ENV=production bun standalone/server/main.ts
 
-# お部屋を立ち上げ、コードを直すたびに画面へ反映する
+# 部屋を立ち上げ、コードを直すたびに画面へ反映する
 dev:
     bun --hot standalone/server/main.ts
 

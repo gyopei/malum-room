@@ -13,7 +13,7 @@ import { useRoomHost } from "../../host/room-host";
 import { Character } from "./Character";
 import { Clock } from "./Clock";
 
-/** お部屋。時計と天気の下に、ほかの場所への看板と、キャラクターがいる。 */
+/** 部屋。時計と天気の下に、ほかの場所への看板と、キャラクターがいる。 */
 export function HomePage({ onEnterLibrary }: { onEnterLibrary: () => void }) {
   const { character, backdrop } = useRoomHost().contents;
   const { weather } = useWeather();
@@ -44,7 +44,7 @@ export function HomePage({ onEnterLibrary }: { onEnterLibrary: () => void }) {
 
   return (
     <main className="relative mx-auto flex h-full max-w-[600px] flex-col overflow-hidden">
-      <h1 className="sr-only">{character.name}のお部屋</h1>
+      <h1 className="sr-only">{character.name}の部屋</h1>
       <img
         src={backdrop}
         alt=""

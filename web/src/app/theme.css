@@ -54,7 +54,7 @@
   }
 }
 
-/* 小さなお部屋で、大きな字と日付が入る箱と、吹き出しまで入る箱 */
+/* 小さな部屋で、大きな字と日付が入る箱と、吹き出しまで入る箱 */
 @custom-variant widget-wide {
   @container (min-width: 250px) and (min-height: 150px) {
     @slot;
@@ -77,9 +77,9 @@
     /* 動かす場所が、画面の上と下に重ねるものの高さ */
     --room-inset-top: 0px;
     --room-inset-bottom: 0px;
-    /* お部屋の上端のうち、切り欠きなどに隠れるので、絵だけにして文字を置かない幅 */
+    /* 部屋の上端のうち、切り欠きなどに隠れるので、絵だけにして文字を置かない幅 */
     --room-safe-top: 0px;
-    /* 小さなお部屋（Widget）の、角の丸み。置く側が角を切り取るなら、0 のままでよい */
+    /* 小さな部屋（Widget）の、角の丸み。置く側が角を切り取るなら、0 のままでよい */
     --room-widget-radius: 0px;
     /* ドット絵を使うなら pixelated にする */
     --room-image-rendering: auto;

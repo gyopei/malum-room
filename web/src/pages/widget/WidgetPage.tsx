@@ -7,7 +7,7 @@ import { useWeather } from "../../features/weather/use-weather";
 import { WeatherIcon } from "../../features/weather/WeatherIcon";
 import { useRoomHost } from "../../host/room-host";
 
-/** 置かれた箱いっぱいに広がる、お部屋の一角。箱が大きいほど、出すものが増える。押すと何が起きるかは置く側が決めるので、押すところは無い。 */
+/** 置かれた箱いっぱいに広がる、部屋の一角。箱が大きいほど、出すものが増える。押すと何が起きるかは置く側が決めるので、押すところは無い。 */
 export function WidgetPage() {
   const { character, backdrop } = useRoomHost().contents;
   const { weather } = useWeather();
@@ -16,7 +16,7 @@ export function WidgetPage() {
 
   return (
     <main
-      aria-label={`${character.name}のお部屋`}
+      aria-label={`${character.name}の部屋`}
       className="[container-type:size] relative size-full"
     >
       <img

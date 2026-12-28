@@ -4,7 +4,7 @@ import { HomePage } from "../pages/home/HomePage";
 import { LibraryPage } from "../pages/library/LibraryPage";
 import "./theme.css";
 
-/** お部屋の画面。TanStack Query の QueryClientProvider の中に置く。 */
+/** 部屋の画面。TanStack Query の QueryClientProvider の中に置く。 */
 export function App({ host }: { host: RoomHost }) {
   const [place, setPlace] = useState<"home" | "library">("home");
 

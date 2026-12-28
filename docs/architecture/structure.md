@@ -34,7 +34,7 @@ flowchart LR
 | `server/src/modules/<機能>/repositories` | DBの読み書きと、その表の定義 | `contract` `server/src/db` | `drizzle-orm` |
 | `server/src/db` | DBの接続の型 | なし | `drizzle-orm` |
 | `web/src/app` | 組み立て。受け取ったものを配り、どの画面を出すかを決める | `web/src/pages/<画面>` `web/src/host` | `react` |
-| `web/src/pages/<画面>` | 「お部屋」のような場所1つ分の画面 | `web/src/features/<機能>` `web/src/components` `web/src/host` | `react` |
+| `web/src/pages/<画面>` | 部屋や図書館のような場所1つ分の画面 | `web/src/features/<機能>` `web/src/components` `web/src/host` | `react` |
 | `web/src/features/<機能>` | サーバーから取ったデータと、それを使う部品 | `contract` `web/src/components` `web/src/host` | `react` `@tanstack/react-query` |
 | `web/src/components` | どの機能でも使う、表示の部品と書式（日付の書き方など） | なし | `react` |
 | `web/src/host` | 動かす場所から受け取るものの型と、受け取り口 | `contract` | `react` |
