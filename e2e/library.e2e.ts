@@ -77,7 +77,12 @@ test("読んだ記事を未読に戻すと、棚に戻って、また未読に�
   const lighthouse = page.getByRole("button", { name: /灯台の光/ });
 
   // 棚は読んでいる間に読み直すので、戻ったときには、もう読んだほうへ移っている
-  const reread = page.waitForResponse("**/actions/getLibrary");
+  // （はじめに棚を読んだときの返事と取り違えないように、読んだ記事が入った返事を待つ）
+  const reread = page.waitForResponse(
+    async (response) =>
+      response.url().endsWith("/actions/getLibrary") &&
+      (await response.text()).includes('"readAt":"'),
+  );
   await lighthouse.click();
   await reread;
   await page.route("**/actions/getLibrary", (route) => route.abort());
