@@ -1,9 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { ActionResponse } from "../../../../contract/actions";
-import type { InputMethod } from "../../../../contract/chat";
-import { useRoomHost } from "../../host/room-host";
-import { refreshFeedback } from "./use-feedback";
-import { refreshShelf } from "./use-library";
+import type { ActionResponse } from "../../../../../contract/actions";
+import type { InputMethod } from "../../../../../contract/chat";
+import { useRoomHost } from "../../../host/room-host";
+import { refreshFeedback } from "../use-feedback";
+import { refreshShelf } from "../use-library";
 
 const keyOf = (articleId: number | null) => ["library", "chat", articleId];
 

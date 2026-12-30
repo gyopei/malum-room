@@ -1,10 +1,10 @@
-import { LineIcon } from "../../components/LineIcon";
-import { useRoomHost } from "../../host/room-host";
+import { LineIcon } from "../../../components/LineIcon";
+import { useRoomHost } from "../../../host/room-host";
 import { ArticleActions } from "./ArticleActions";
 import { ArticleBody } from "./ArticleBody";
 import { ArticleFacts } from "./ArticleFacts";
-import { Retry } from "./Retry";
-import { useArticle } from "./use-library";
+import { Retry } from "../Retry";
+import { useArticle } from "../use-library";
 
 interface Props {
   id: number;

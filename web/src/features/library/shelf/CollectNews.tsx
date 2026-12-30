@@ -1,9 +1,9 @@
-import type { CollectStatus } from "../../../../contract/library";
-import { japanTime } from "../../components/japan-time";
-import { LineIcon } from "../../components/LineIcon";
-import { useRoomHost } from "../../host/room-host";
-import { QuietButton } from "../../components/QuietButton";
-import { useCollectNews } from "./use-library";
+import type { CollectStatus } from "../../../../../contract/library";
+import { japanTime } from "../../../components/japan-time";
+import { LineIcon } from "../../../components/LineIcon";
+import { useRoomHost } from "../../../host/room-host";
+import { QuietButton } from "../../../components/QuietButton";
+import { useCollectNews } from "../use-library";
 
 interface Props {
   status: CollectStatus;

@@ -1,7 +1,7 @@
 import type { KeyboardEvent, ReactNode } from "react";
-import { MESSAGE_MAX } from "../../../../contract/chat";
-import { LineIcon } from "../../components/LineIcon";
-import { useRoomHost } from "../../host/room-host";
+import { MESSAGE_MAX } from "../../../../../contract/chat";
+import { LineIcon } from "../../../components/LineIcon";
+import { useRoomHost } from "../../../host/room-host";
 
 interface Props {
   /** 書きかけの文 */

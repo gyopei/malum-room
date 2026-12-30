@@ -1,6 +1,6 @@
-import type { ArticleFeedback } from "../../../../contract/feedback";
-import type { Article } from "../../../../contract/library";
-import { japanTime } from "../../components/japan-time";
+import type { ArticleFeedback } from "../../../../../contract/feedback";
+import type { Article } from "../../../../../contract/library";
+import { japanTime } from "../../../components/japan-time";
 import { ArticleFacts } from "./ArticleFacts";
 
 interface Props {

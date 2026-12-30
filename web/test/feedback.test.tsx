@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { FeedbackEntry } from "../../contract/feedback";
-import { FeedbackCard } from "../src/features/library/FeedbackCard";
+import { FeedbackCard } from "../src/features/library/interests/FeedbackCard";
 
 /** タグを除いた文字。 */
 function text(change: Partial<FeedbackEntry>): string {

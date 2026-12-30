@@ -1,5 +1,5 @@
-import type { FeedbackEntry } from "../../../../contract/feedback";
-import { japanTime } from "../../components/japan-time";
+import type { FeedbackEntry } from "../../../../../contract/feedback";
+import { japanTime } from "../../../components/japan-time";
 
 const ratings = { interested: "興味あり", not_interested: "興味なし" };
 

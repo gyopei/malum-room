@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { japanTime } from "../../components/japan-time";
-import { useRoomHost } from "../../host/room-host";
+import { japanTime } from "../../../components/japan-time";
+import { useRoomHost } from "../../../host/room-host";
 
 interface Props {
   /** 読んでいない記事の数 */

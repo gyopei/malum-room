@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { ArticleView } from "../../features/library/ArticleView";
-import { FeedbackTally } from "../../features/library/FeedbackTally";
-import { ProfileEditor } from "../../features/library/ProfileEditor";
-import { Shelf } from "../../features/library/Shelf";
-import { TalkButton } from "../../features/library/TalkButton";
+import { ArticleView } from "../../features/library/shelf/ArticleView";
+import { FeedbackTally } from "../../features/library/interests/FeedbackTally";
+import { ProfileEditor } from "../../features/library/interests/ProfileEditor";
+import { Shelf } from "../../features/library/shelf/Shelf";
+import { TalkButton } from "../../features/library/chat/TalkButton";
 import { useRefreshNotifications } from "../../features/notifications/use-notifications";
 import { ScrollPage } from "./ScrollPage";
 

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useRoomHost } from "../../host/room-host";
+import { useRoomHost } from "../../../host/room-host";
 import { ChatSheet } from "./ChatSheet";
 
 /** 右下にずっとある、キャラクターに話しかけるボタン。`articleId` は、話す記事。null なら、図書館全体の話になる。 */
