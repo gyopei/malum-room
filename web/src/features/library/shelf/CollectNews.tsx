@@ -1,4 +1,5 @@
 import type { CollectStatus } from "../../../../../contract/library";
+import { CollectButton } from "../../../components/CollectButton";
 import { japanTime } from "../../../components/japan-time";
 import { LineIcon } from "../../../components/LineIcon";
 import { useRoomHost } from "../../../host/room-host";
@@ -23,20 +24,13 @@ export function CollectNews({ status, onOpenProfile }: Props) {
   return (
     <>
       <div className="mt-4 flex flex-wrap gap-2">
-        <button
-          type="button"
-          disabled={isRunning}
-          onClick={() => {
+        <CollectButton
+          isRunning={isRunning}
+          running={words.running}
+          onCollect={() => {
             mutate({});
           }}
-          className="bg-ink inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-sm font-bold text-black transition-opacity hover:opacity-85 disabled:opacity-40"
-        >
-          <LineIcon
-            path="M20 12a8 8 0 1 1-2.34-5.66M20 3v4h-4"
-            className={`size-4 ${isRunning ? "motion-safe:animate-spin" : ""}`}
-          />
-          {isRunning ? words.running : "集めてくる"}
-        </button>
+        />
         <QuietButton onClick={onOpenProfile}>
           <LineIcon
             path="M4 8h9M17 8h3M4 16h3M11 16h9M15 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4M9 14a2 2 0 1 0 0 4 2 2 0 0 0 0-4"

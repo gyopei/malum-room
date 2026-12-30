@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { LineIcon } from "../../components/LineIcon";
+import { LineIcon } from "./LineIcon";
 
 interface Props {
   /** 戻るボタンの名前 */

@@ -1,9 +1,9 @@
-import { LineIcon } from "../../../components/LineIcon";
+import { OpensElsewhere } from "../../../components/OpensElsewhere";
 import { useRoomHost } from "../../../host/room-host";
 import { ArticleActions } from "./ArticleActions";
 import { ArticleBody } from "./ArticleBody";
 import { ArticleFacts } from "./ArticleFacts";
-import { Retry } from "../Retry";
+import { Retry } from "../../../components/Retry";
 import { useArticle } from "../use-library";
 
 interface Props {
@@ -43,10 +43,7 @@ export function ArticleView({ id, onDone }: Props) {
           className="mt-8 inline-flex min-h-11 items-center gap-2 text-sm font-bold underline underline-offset-4"
         >
           出典を読む
-          <LineIcon
-            path="M13 5h6v6M19 5l-9 9M17 14v5H5V7h5"
-            className="size-4"
-          />
+          <OpensElsewhere />
         </a>
         <p className="text-ink-dim text-xs break-all">{sourceUrl}</p>
       </article>

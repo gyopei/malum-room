@@ -1,6 +1,6 @@
 import { useRoomHost } from "../../../host/room-host";
 import { FeedbackCard } from "./FeedbackCard";
-import { Retry } from "../Retry";
+import { Retry } from "../../../components/Retry";
 import { useFeedback } from "../use-feedback";
 
 /** 記録した反応の数と、新しいものの一覧。 */
