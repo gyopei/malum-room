@@ -22,3 +22,4 @@
 | [0007](0007-one-package-on-bun.md) | 1つのパッケージにして bun で動かし、道具の版を固定する | Accepted |
 | [0008](0008-documents-by-concern.md) | 設計書は関心事ごとに分け、AI エージェントの入口は1つにする | Accepted |
 | [0009](0009-no-external-resources.md) | ブラウザに、外のサーバーから読み込ませない | Accepted |
+| [0010](0010-split-a-large-feature-inside.md) | 大きくなった機能は、機能の中でフォルダに分ける | Accepted |
