@@ -1,4 +1,4 @@
-import type { Article } from "../../../../contract/library";
+import type { Article } from "../../../../../contract/library";
 
 const kinds = { digest: "詳訳", guide: "日本語記事" };
 

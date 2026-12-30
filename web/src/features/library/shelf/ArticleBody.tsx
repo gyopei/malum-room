@@ -1,4 +1,4 @@
-import type { BodyKind } from "../../../../contract/library";
+import type { BodyKind } from "../../../../../contract/library";
 import { ArticleText } from "./ArticleText";
 
 const titles = { digest: "英語記事の詳訳ダイジェスト", guide: "案内" };

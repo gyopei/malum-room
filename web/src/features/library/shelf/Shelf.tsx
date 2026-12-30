@@ -1,10 +1,10 @@
 import type { ComponentProps } from "react";
-import { useRoomHost } from "../../host/room-host";
+import { useRoomHost } from "../../../host/room-host";
 import { ArticleCard } from "./ArticleCard";
 import { CollectNews } from "./CollectNews";
-import { Retry } from "./Retry";
+import { Retry } from "../Retry";
 import { ShelfHeading } from "./ShelfHeading";
-import { useMarkRead, useShelf } from "./use-library";
+import { useMarkRead, useShelf } from "../use-library";
 
 interface Props {
   onOpenArticle: (id: number) => void;

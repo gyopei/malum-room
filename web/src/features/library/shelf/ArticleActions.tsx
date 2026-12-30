@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { LineIcon } from "../../components/LineIcon";
-import { useRoomHost } from "../../host/room-host";
-import { QuietButton } from "../../components/QuietButton";
-import { useMarkRead, useRemoveArticle } from "./use-library";
+import { LineIcon } from "../../../components/LineIcon";
+import { useRoomHost } from "../../../host/room-host";
+import { QuietButton } from "../../../components/QuietButton";
+import { useMarkRead, useRemoveArticle } from "../use-library";
 
 interface Props {
   id: number;

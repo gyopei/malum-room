@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
-import type { ChatMessage } from "../../../../contract/chat";
-import { useRoomHost } from "../../host/room-host";
+import type { ChatMessage } from "../../../../../contract/chat";
+import { useRoomHost } from "../../../host/room-host";
 
 interface Props {
   messages: ChatMessage[];

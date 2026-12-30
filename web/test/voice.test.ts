@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { joinHeard } from "../src/features/library/use-voice";
+import { joinHeard } from "../src/features/library/chat/use-voice";
 
 test.each([
   ["区切って届いた発言は、つなげる", ["空の話を", "増やして"]],

@@ -1,5 +1,5 @@
-import { LineIcon } from "../../components/LineIcon";
-import { useRoomHost } from "../../host/room-host";
+import { LineIcon } from "../../../components/LineIcon";
+import { useRoomHost } from "../../../host/room-host";
 import type { VoiceState } from "./use-voice";
 
 interface ButtonProps {

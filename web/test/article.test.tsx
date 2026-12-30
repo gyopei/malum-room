@@ -3,9 +3,9 @@ import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { ArticleFeedback } from "../../contract/feedback";
 import type { Article } from "../../contract/library";
-import { ArticleCard } from "../src/features/library/ArticleCard";
-import { ArticleFacts } from "../src/features/library/ArticleFacts";
-import { ArticleText } from "../src/features/library/ArticleText";
+import { ArticleCard } from "../src/features/library/shelf/ArticleCard";
+import { ArticleFacts } from "../src/features/library/shelf/ArticleFacts";
+import { ArticleText } from "../src/features/library/shelf/ArticleText";
 
 /** 見た目の指定を除いた HTML。 */
 function html(node: ReactNode): string {

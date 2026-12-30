@@ -1,7 +1,10 @@
 import { useState } from "react";
-import { PROFILE_TEXT_MAX, type Profile } from "../../../../contract/library";
-import { useRoomHost } from "../../host/room-host";
-import { useSaveProfile, useShelf } from "./use-library";
+import {
+  PROFILE_TEXT_MAX,
+  type Profile,
+} from "../../../../../contract/library";
+import { useRoomHost } from "../../../host/room-host";
+import { useSaveProfile, useShelf } from "../use-library";
 
 /** 関心プロファイルを書くところ。 */
 export function ProfileEditor() {

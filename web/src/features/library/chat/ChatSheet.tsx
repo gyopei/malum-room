@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
-import { MESSAGE_MAX, type InputMethod } from "../../../../contract/chat";
-import { Sheet } from "../../components/Sheet";
-import { useRoomHost } from "../../host/room-host";
+import { MESSAGE_MAX, type InputMethod } from "../../../../../contract/chat";
+import { Sheet } from "../../../components/Sheet";
+import { useRoomHost } from "../../../host/room-host";
 import { ChatLog } from "./ChatLog";
 import { MessageForm } from "./MessageForm";
-import { Retry } from "./Retry";
+import { Retry } from "../Retry";
 import { useChat, useSendMessage } from "./use-chat";
-import { useArticle } from "./use-library";
+import { useArticle } from "../use-library";
 import { useVoice } from "./use-voice";
 import { VoiceButton, VoiceNote } from "./VoiceInput";
 

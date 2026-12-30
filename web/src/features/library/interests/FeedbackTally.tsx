@@ -1,7 +1,7 @@
-import { useRoomHost } from "../../host/room-host";
+import { useRoomHost } from "../../../host/room-host";
 import { FeedbackCard } from "./FeedbackCard";
-import { Retry } from "./Retry";
-import { useFeedback } from "./use-feedback";
+import { Retry } from "../Retry";
+import { useFeedback } from "../use-feedback";
 
 /** 記録した反応の数と、新しいものの一覧。 */
 export function FeedbackTally() {
