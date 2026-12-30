@@ -1,5 +1,12 @@
 import { z } from "zod";
 import { chatMessage, inputMethod, MESSAGE_MAX } from "./chat";
+import {
+  collectedDay,
+  newTheatre,
+  showingDay,
+  theatre,
+  theatreWithStatus,
+} from "./cinema";
 import { articleFeedback, feedbackEntry, feedbackSummary } from "./feedback";
 import {
   article,
@@ -15,6 +22,7 @@ import { weather } from "./weather";
 
 const articleId = z.int().positive();
 const notificationId = z.int();
+const theatreId = z.int().positive();
 
 /** アクションの名前と、要求と返事の形。画面の外からも、この名前で呼ばれる。 */
 export const actions = {
@@ -145,6 +153,54 @@ export const actions = {
       summary: feedbackSummary,
       profile: profile.nullable(),
     }),
+  },
+
+  /**
+   * この週末（金曜の夜、土曜、日曜、月曜）の上映を、日ごとに、始まる時刻の順で返す。火曜からは、次の週末になる。
+   * 金曜は、夕方からの回だけを返す。舞台挨拶の回は返さず、数だけを返す。
+   */
+  getShowings: {
+    request: z.object({}),
+    response: z.object({
+      theatres: z.array(theatreWithStatus),
+      days: z.array(showingDay),
+      /** 日本時間の、今日の日付 */
+      today: z.iso.date(),
+    }),
+  },
+  /** お気に入りの映画館を、渡したものに入れ替える。同じ名前の館は、上映を残したまま、ページだけを書き換える。渡さなかった館は、上映と一緒に消える。 */
+  saveTheatres: {
+    request: z.object({
+      theatres: z
+        .array(newTheatre)
+        .max(10)
+        .refine(
+          (given) =>
+            new Set(given.map(({ name }) => name)).size === given.length,
+          "同じ名前の館が2つある",
+        ),
+    }),
+    response: z.object({ theatres: z.array(theatre) }),
+  },
+  /** お気に入りの映画館の、この週末の上映を集め始める。1館ずつ別に頼み、終わるのは待たない。始められなかった館があれば `started` が false になる。 */
+  collectShowings: {
+    request: z.object({}),
+    response: z.object({ started: z.boolean() }),
+  },
+  /** 集まった1館分の上映を並べる。画面からは呼ばず、集めた側が呼ぶ。同じ日の前の分は、まるごと入れ替わる。頼まれた日が無ければ、読み取れなかったことにして、前の分を残す。 */
+  saveShowings: {
+    request: z.object({
+      theatreId,
+      days: z
+        .array(collectedDay)
+        .max(4)
+        .refine(
+          (given) =>
+            new Set(given.map(({ date }) => date)).size === given.length,
+          "同じ日付が2つある",
+        ),
+    }),
+    response: z.object({ status: collectStatus }),
   },
 };
 

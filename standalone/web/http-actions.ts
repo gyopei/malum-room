@@ -24,6 +24,8 @@ export const httpActions: ScreenActions = {
   getChat: post("getChat", actions.getChat),
   sendChatMessage: post("sendChatMessage", actions.sendChatMessage),
   getFeedback: post("getFeedback", actions.getFeedback),
+  getShowings: post("getShowings", actions.getShowings),
+  collectShowings: post("collectShowings", actions.collectShowings),
 };
 
 function post<Asked, Request, Response>(

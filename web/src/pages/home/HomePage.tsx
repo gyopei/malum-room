@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Bubble } from "../../components/Bubble";
 import { japanTime } from "../../components/japan-time";
 import { Sheet } from "../../components/Sheet";
+import { CinemaSign } from "../../features/cinema/CinemaSign";
 import { LibrarySign } from "../../features/library/LibrarySign";
 import { NotificationBubble } from "../../features/notifications/NotificationBubble";
 import { NotificationPanel } from "../../features/notifications/NotificationPanel";
@@ -13,8 +14,13 @@ import { useRoomHost } from "../../host/room-host";
 import { Character } from "./Character";
 import { Clock } from "./Clock";
 
+interface Props {
+  /** 看板を押して、ほかの場所へ行く */
+  onEnter: (place: "library" | "cinema") => void;
+}
+
 /** 部屋。時計と天気の下に、ほかの場所への看板と、キャラクターがいる。 */
-export function HomePage({ onEnterLibrary }: { onEnterLibrary: () => void }) {
+export function HomePage({ onEnter }: Props) {
   const { character, backdrop } = useRoomHost().contents;
   const { weather } = useWeather();
   const { unread = [] } = useNotifications().data ?? {};
@@ -82,8 +88,20 @@ export function HomePage({ onEnterLibrary }: { onEnterLibrary: () => void }) {
           pokes={pokes}
           onPoke={poke}
         />
-        <nav aria-label="ほかの場所" className="absolute top-5 left-4">
-          <LibrarySign onEnter={onEnterLibrary} />
+        <nav
+          aria-label="ほかの場所"
+          className="absolute top-5 left-4 flex flex-col items-start gap-3"
+        >
+          <LibrarySign
+            onEnter={() => {
+              onEnter("library");
+            }}
+          />
+          <CinemaSign
+            onEnter={() => {
+              onEnter("cinema");
+            }}
+          />
         </nav>
       </div>
 

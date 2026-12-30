@@ -28,6 +28,11 @@ export function hostWith(given: Needed & Partial<ServerHost>): ServerHost {
       finish: nobody,
     },
     writeReply: nobody,
+    showingsCollector: {
+      status: () => Promise.resolve(idle),
+      start: nobody,
+      finish: nobody,
+    },
     ...given,
   };
 }
