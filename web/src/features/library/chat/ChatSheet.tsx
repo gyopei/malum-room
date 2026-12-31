@@ -4,7 +4,7 @@ import { Sheet } from "../../../components/Sheet";
 import { useRoomHost } from "../../../host/room-host";
 import { ChatLog } from "./ChatLog";
 import { MessageForm } from "./MessageForm";
-import { Retry } from "../Retry";
+import { Retry } from "../../../components/Retry";
 import { useChat, useSendMessage } from "./use-chat";
 import { useArticle } from "../use-library";
 import { useVoice } from "./use-voice";

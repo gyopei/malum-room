@@ -27,6 +27,8 @@ export type ScreenActions = Pick<
   | "getChat"
   | "sendChatMessage"
   | "getFeedback"
+  | "getShowings"
+  | "collectShowings"
 >;
 
 /** 部屋の中身。絵、名前、セリフ、口調、地名は、ここだけから入る。 */
@@ -172,6 +174,28 @@ export interface RoomWords {
     unavailable: string;
     /** まだ1件も無い。感想を話すと残ることを教える */
     empty: string;
+  };
+  cinema: {
+    /** 上映の一覧が届くのを待っている */
+    loading: string;
+    /** 上映の一覧を開けない */
+    unavailable: string;
+    /** お気に入りの映画館が、まだ1館も無い。入れ方を教える */
+    noTheatres: string;
+    /** 集めている。ボタンの中に出る */
+    running: string;
+    /** 集めている間、ボタンの下に出る */
+    runningNote: string;
+    /** 集め始められない館がある */
+    notStarted: string;
+    /** その日に、1館の上映が並んでいない理由。uncollected は、過ぎてしまって、もう集められない日にも出る */
+    none: (theatre: string) => string;
+    unannounced: (theatre: string) => string;
+    uncollected: (theatre: string) => string;
+    /** 1度も読み取れていない。その館の公式のページを見てもらう */
+    unreadable: (theatre: string) => string;
+    /** 新しいものを読み取れず、前に集めた分を出している。上映が無いか、まだ発表が無かったなら、その文が続く。最後に、集めた時刻が付く */
+    outdated: (theatre: string) => string;
   };
 }
 

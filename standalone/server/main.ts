@@ -10,12 +10,15 @@ import { answer } from "./answer";
 import { fillShelf } from "./sample-articles";
 import { sampleCollector } from "./sample-collector";
 import { sampleReply } from "./sample-reply";
+import { openTheatre, sampleShowingsCollector } from "./sample-showings";
 import { sampleWeather } from "./sample-weather";
 
 const repository = path.resolve(import.meta.dir, "../..");
 const folder = process.env["ROOM_DATA"] ?? path.join(repository, "data");
 const port = Number(process.env["PORT"] ?? 3000);
-const now = () => new Date();
+// 週末や夜の画面を試すときに、今の時刻の代わりを渡せる
+const pretended = process.env["ROOM_NOW"];
+const now = () => (pretended ? new Date(pretended) : new Date());
 
 await mkdir(folder, { recursive: true });
 const db = drizzle(
@@ -33,8 +36,13 @@ const actions: ReturnType<typeof createRoomActions> = createRoomActions({
     now,
   ),
   writeReply: sampleReply,
+  showingsCollector: sampleShowingsCollector(
+    (showings) => actions.saveShowings(showings),
+    now,
+  ),
 });
 await fillShelf(actions);
+await openTheatre(actions);
 
 const server = serve({
   // 使うのはこの端末だけ。ほかの端末からはつながらない

@@ -11,10 +11,12 @@ const repository = path.resolve(import.meta.dirname, "..");
 class Room {
   url = "";
   private readonly data: string;
+  private readonly now: string;
   private server: ChildProcess | undefined;
 
-  constructor(data: string) {
+  constructor(data: string, now: string) {
     this.data = data;
+    this.now = now;
   }
 
   async start() {
@@ -25,6 +27,7 @@ class Room {
         NODE_ENV: "production",
         PORT: "0",
         ROOM_DATA: this.data,
+        ROOM_NOW: this.now,
       },
       stdio: ["ignore", "pipe", "inherit"],
     });
@@ -48,10 +51,12 @@ class Room {
   }
 }
 
-export const test = base.extend<{ room: Room }>({
-  room: async ({}, use) => {
+export const test = base.extend<{ now: string; room: Room }>({
+  /** 部屋のサーバーの時刻。空なら、本当の時刻 */
+  now: ["", { option: true }],
+  room: async ({ now }, use) => {
     const data = await mkdtemp(path.join(tmpdir(), "room-"));
-    const room = new Room(data);
+    const room = new Room(data, now);
     await room.start();
     await use(room);
     await room.stop();

@@ -6,6 +6,17 @@ import {
 } from "../../../contract/actions";
 import type { NewNotification } from "../../../contract/notifications";
 import type { Database } from "../db/database";
+import type {
+  ShowingsCollector,
+  ShowingsRequest,
+} from "../modules/cinema/domain/showings-collector";
+import { daysIn } from "../modules/cinema/repositories/days";
+import { theatresIn } from "../modules/cinema/repositories/theatres";
+import {
+  collectShowings,
+  saveShowings,
+} from "../modules/cinema/transaction-scripts/collect-showings";
+import { listShowings } from "../modules/cinema/transaction-scripts/list-showings";
 import { ARRIVAL_SOURCE } from "../modules/library/domain/arrival-notice";
 import { feedbackOn, summarize } from "../modules/library/domain/feedback";
 import type {
@@ -39,6 +50,8 @@ export type {
   NewsCollector,
   Reply,
   ReplyWriter,
+  ShowingsCollector,
+  ShowingsRequest,
   SpokenTo,
   WeatherSource,
 };
@@ -49,6 +62,7 @@ export interface ServerHost {
   fetchWeather: WeatherSource;
   collector: NewsCollector;
   writeReply: ReplyWriter;
+  showingsCollector: ShowingsCollector;
   now: () => Date;
 }
 
@@ -73,6 +87,14 @@ export function createRoomActions(host: ServerHost) {
     profile,
     collector,
     notify: (given: NewNotification) => notifications.add(given, now()),
+    now,
+  };
+  const theatres = theatresIn(db);
+  const days = daysIn(db);
+  const screening = {
+    theatres,
+    days,
+    collector: host.showingsCollector,
     now,
   };
   const talking = { articles, chat, feedback, profile, writeReply, now };
@@ -161,6 +183,18 @@ export function createRoomActions(host: ServerHost) {
         profile: await profile.read(),
       };
     }),
+
+    getShowings: checked(actions.getShowings, () => listShowings(screening)),
+    saveTheatres: checked(actions.saveTheatres, async (given) => {
+      await theatres.replace(given.theatres);
+      return { theatres: await theatres.list() };
+    }),
+    collectShowings: checked(actions.collectShowings, () =>
+      collectShowings(screening),
+    ),
+    saveShowings: checked(actions.saveShowings, (given) =>
+      saveShowings(screening, given),
+    ),
   } satisfies RoomActions;
 }
 

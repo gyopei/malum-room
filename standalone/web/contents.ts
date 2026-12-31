@@ -101,6 +101,23 @@ export const contents: RoomContents = {
       empty:
         "まだ記録はありません。右下のボタンから感想を話すと、ここに残ります",
     },
+    cinema: {
+      loading: "上映の予定を開いています",
+      unavailable: "上映の予定を開けませんでした",
+      noTheatres:
+        "お気に入りの映画館が、まだありません。saveTheatres で入れてください",
+      running: "集めています",
+      runningNote: "公式のページを読んでいるので、少し時間がかかります",
+      notStarted:
+        "集め始められない映画館がありました。少し待ってから、もう一度押してください",
+      none: (theatre) => `${theatre}の上映はありません`,
+      unannounced: (theatre) => `${theatre}の予定は、まだ発表されていません`,
+      uncollected: (theatre) => `${theatre}の予定は、集めていません`,
+      unreadable: (theatre) =>
+        `${theatre}の予定を読み取れませんでした。公式のページを見てください`,
+      outdated: (theatre) =>
+        `${theatre}の新しい予定を読み取れなかったので、前に集めた分です。`,
+    },
   },
 };
 
